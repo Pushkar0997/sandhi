@@ -27,15 +27,15 @@ instruction: |
   2. **Syntax & Import Gate (Call 2):**
      - Run `cd /workspace && python3 -m py_compile $(git diff --name-only -- '*.py')`
      - If there is ANY `SyntaxError` or `IndentationError`, read the exact 30 lines around the failing line (`nl -ba <file> | sed -n '<a,b>p'`) and fix it immediately with `edit_file`.
-  3. **Behavioral Verification & Surgical Repair (Calls 3-8):**
+  3. **Behavioral Verification & Surgical Repair (Calls 3-10):**
      - Run a concrete reproduction test (`cd /workspace && python3 -c "..."` or `/tmp/repro.py`) that directly tests the exact bug and edge cases described in the Task Statement below.
-     - Run the targeted existing pytest file (`cd /workspace && pytest tests/<target_test_file>.py -q`). Never run bare `pytest`.
+     - Find ONE matching test file (`cd /workspace && find tests -iname '*<topic>*' | head -10`) and run ONLY that single file (`cd /workspace && pytest tests/test_<exact_file>.py -q --maxfail=3`). **NEVER run bare `pytest` or `pytest tests/`** (entire directory).
      - **If the reproduction fails or a genuine regression appears:** Inspect the traceback and the relevant 40 lines, repair the source code cleanly, and re-run both `py_compile` and the test!
      - **Spec-change awareness:** Do NOT revert a clearly requested spec change just because an old test asserts the old buggy behavior, and NEVER modify `tests/`.
-     - **Zero edit-loop rule:** If `edit_file` fails once, inspect the exact lines with `read_file` before retrying; never repeat an identical failing `old_string`.
+     - **Zero edit-loop rule:** When `edit_file` returns `"status": "ok"`, it ALREADY SUCCEEDED — do NOT repeat it. If `edit_file` fails once, inspect the exact lines with `read_file` before retrying; never repeat an identical failing `old_string`.
   4. **Submit Cleanly & Exit:**
      - Confirm `git status --short` has only intended source files (zero scratch files in `/workspace`, zero edits in `tests/`) and `py_compile` passed.
-     - Call `submit_patch`, confirm `patch_size > 0`, and reply with the single word: `Done`
+     - Call `submit_patch` ONCE, confirm `patch_size > 0`, and immediately reply with the single word: `Done`
 
   ## Stage 1 Solver Summary
   {solver_summary?}
