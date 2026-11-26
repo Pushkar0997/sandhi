@@ -74,7 +74,7 @@ One per invariant in `CONTRACT.md`.
 | Daily Submission #1 queued | NOT STARTED | Queued as `M0-SUB-01` after `M0-EVAL-02` |
 
 **Closes?** No — M0 closes once `M0-EVAL-01`..`M0-SUB-01` complete with recorded 4×L4 evidence.
-**Caveats carried forward:** Verify `sandhi_core` skill tool-call reliability on 31B and E4B during `M1-ABL-01` before keeping skills enabled on final submissions.
+**Caveats carried forward:** Verify `sandhi-core` skill tool-call reliability on 31B and E4B during `M1-ABL-01` before keeping skills enabled on final submissions.
 
 ### 2026-11-26 — M0-EVAL-01 offline holdout generator & Kaggle MCP probe (pre-REST push)
 

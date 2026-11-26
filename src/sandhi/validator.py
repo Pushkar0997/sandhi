@@ -35,6 +35,8 @@ ALLOWED_EXTENSIONS = frozenset(
 )
 PROVIDER_PREFIXES = ("openai/", "google/", "hosted_vllm/", "custom/")
 BARE_HINTS_RE = re.compile(r"\{hints\}")
+ADK_SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---(?:\s*\n|$)", re.S)
 
 
 @dataclass(frozen=True)
@@ -253,10 +255,63 @@ def _validate_agent_cfg(
             )
         else:
             sm_text = skill_md.read_text(encoding="utf-8")
-            if not re.match(r"^---\s*\n.*?\bname:\s*\S+.*?\n---", sm_text, re.S):
+            fm_match = FRONTMATTER_RE.match(sm_text)
+            if not fm_match:
                 report.issues.append(
                     ValidationIssue(
-                        "ERROR", "INV-3", str(skill_rel), "SKILL.md missing YAML frontmatter with 'name:'"
+                        "ERROR", "INV-3", str(skill_rel), "SKILL.md missing YAML frontmatter delimited by ---"
+                    )
+                )
+                continue
+            try:
+                fm_data = yaml.safe_load(fm_match.group(1))
+            except Exception as exc:
+                report.issues.append(
+                    ValidationIssue(
+                        "ERROR", "INV-3", str(skill_rel), f"SKILL.md invalid YAML frontmatter: {exc}"
+                    )
+                )
+                continue
+            if not isinstance(fm_data, dict):
+                report.issues.append(
+                    ValidationIssue(
+                        "ERROR", "INV-3", str(skill_rel), "SKILL.md frontmatter must parse to a YAML mapping"
+                    )
+                )
+                continue
+            sk_name = fm_data.get("name")
+            if (
+                not isinstance(sk_name, str)
+                or not sk_name
+                or len(sk_name) > 64
+                or not ADK_SKILL_NAME_RE.fullmatch(sk_name)
+            ):
+                report.issues.append(
+                    ValidationIssue(
+                        "ERROR",
+                        "INV-3",
+                        str(skill_rel),
+                        f"SKILL.md frontmatter name {sk_name!r} must be lowercase kebab-case "
+                        "(a-z, 0-9, hyphens; <=64 chars) for Google ADK Frontmatter validation",
+                    )
+                )
+            elif sk_name != skill_dir.name:
+                report.issues.append(
+                    ValidationIssue(
+                        "ERROR",
+                        "INV-3",
+                        str(skill_rel),
+                        f"SKILL.md frontmatter name {sk_name!r} must match skill directory name {skill_dir.name!r}",
+                    )
+                )
+            sk_desc = fm_data.get("description")
+            if not isinstance(sk_desc, str) or not sk_desc.strip() or len(sk_desc) > 1024:
+                report.issues.append(
+                    ValidationIssue(
+                        "ERROR",
+                        "INV-3",
+                        str(skill_rel),
+                        "SKILL.md frontmatter requires non-empty 'description' string (<=1024 chars)",
                     )
                 )
 

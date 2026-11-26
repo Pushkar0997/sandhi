@@ -14,7 +14,7 @@
 
 ---
 
-## D-002 — Zero-Dependency Python 3.13 Stdlib Skills (`sandhi_core`) Over External Graph Libraries
+## D-002 — Zero-Dependency Python 3.13 Stdlib Skills (`sandhi-core`) Over External Graph Libraries
 
 **Status:** decided (2026-11-26)
 **Decision:** Build our deterministic code-navigation (`locate.py`) and pre-submit verification (`verify_delta.py`) skill scripts strictly on Python 3.13 stdlib (`ast`, `re`, `json`, `subprocess`, `py_compile`), and A/B test them against a pure flat 6-tool baseline on Holdout-40.

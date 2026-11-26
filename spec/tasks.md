@@ -23,7 +23,7 @@ Task ID format: `M<milestone>-<AREA>-<nn>`
 
 ## M1 — Track 1 Flagship (31B, \$65k Main Prize) Breakthrough
 
-- [ ] **M1-ABL-01** A/B test 31B with `sandhi_core` ADK skills vs pure flat 6-tool surface on Holdout-40 (2 draws each) and analyze trace failure modes
+- [ ] **M1-ABL-01** A/B test 31B with `sandhi-core` ADK skills vs pure flat 6-tool surface on Holdout-40 (2 draws each) and analyze trace failure modes
 - [ ] **M1-ARC-01** Implement and benchmark `AgentTool` read-only analyzer (`skip_summarization: true`) + structured edit-failure recovery protocol
 - [ ] **M1-ARC-02** Implement and benchmark test-delta verification / 2-stage repair loop addressing the 65.7%/34.3% test double-trap
 - [ ] **M1-SUB-01** Submit top Holdout-40 verified 31B architecture (Daily Submission #2/#3) and verify `total_bytes` + LB score

@@ -9,5 +9,5 @@ tools:
   - get_status
   - submit_patch
 skills:
-  - skills/sandhi_core
+  - skills/sandhi-core
 generate_content_config: !include configs/sampling.yaml

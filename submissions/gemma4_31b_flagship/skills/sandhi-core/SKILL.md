@@ -1,12 +1,12 @@
 ---
-name: sandhi_core
+name: sandhi-core
 description: >-
   Zero-dependency Python 3.13 stdlib tools for fast AST symbol/caller/test
   localization (locate.py) and pre-submission syntax, protected-file, and diff
   hygiene verification (verify_delta.py) inside /workspace.
 ---
 
-# sandhi_core
+# sandhi-core
 
 Use these two deterministic scripts to save tool calls and prevent broken patches:
 

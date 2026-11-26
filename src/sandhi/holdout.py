@@ -613,7 +613,14 @@ litellm.drop_params = True
 logging.getLogger().setLevel(logging.ERROR)
 
 # Match official Stage 1 LiteLLM reasoning patch if exposed by installed wheels.
-for _mod_name in ("adk_submission", "adk_submission.litellm_patch", "swegemma.harness.agent_runner"):
+for _mod_name in (
+    "adk_submission",
+    "adk_submission.litellm_patch",
+    "adk_eval_core",
+    "adk_eval_core.litellm_patch",
+    "swegemma.harness.agent_runner",
+    "swegemma.harness.litellm",
+):
     try:
         _mod = importlib.import_module(_mod_name)
         _patch_fn = getattr(_mod, "install_litellm_reasoning_patch", None)
@@ -631,7 +638,10 @@ MODEL_VLLM_EXTRA_ARGS = {
     ),
 }
 
-# 1. Stage and validate every embedded Sandhi submission bundle on Kaggle.
+# 1. Stage and validate every embedded Sandhi submission bundle on Kaggle
+#    (including Google ADK load_skill_from_dir preflight BEFORE booting vLLM).
+from google.adk.skills import load_skill_from_dir
+
 LIMITS, GEN_CONSTRAINTS = build_submission_limits()
 STAGED_BUNDLES: dict[str, dict] = {}
 BUNDLES_ROOT = RUNTIME_DIR / "bundles"
@@ -655,6 +665,10 @@ for prof in EVAL_SPEC["profiles"]:
             flush=True,
         )
     validate_directory(b_dir, limits=LIMITS)
+    if (b_dir / "skills").is_dir():
+        for _sk_dir in sorted(p for p in (b_dir / "skills").iterdir() if p.is_dir()):
+            _loaded_sk = load_skill_from_dir(_sk_dir)
+            print(f"[PREFLIGHT] ADK skill loaded OK: {p_name}/skills/{_sk_dir.name} (name={_loaded_sk.name})", flush=True)
     declared = discover_declared_models(b_dir)
     assert declared == {prof["model"]}, f"Model mismatch for {p_name}: {declared}"
     adapters = discover_adapters(str(b_dir), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
@@ -760,6 +774,13 @@ def _inspect_trace(trace_path: Path) -> dict:
         if not isinstance(st, dict):
             continue
         calls = st.get("tool_calls") or []
+        step_obs = st.get("observation")
+        direct_obs = step_obs if (isinstance(step_obs, dict) and "content" in step_obs) else None
+        direct_obs_tool = (
+            str((direct_obs.get("extra") or {}).get("tool_name") or "")
+            if isinstance(direct_obs, dict)
+            else ""
+        )
         for call in calls:
             if not isinstance(call, dict):
                 continue
@@ -767,6 +788,9 @@ def _inspect_trace(trace_path: Path) -> dict:
             tc[fn] += 1
             call_id = call.get("tool_call_id") or call.get("id")
             obs = obs_by_id.get(str(call_id)) if call_id is not None else None
+            if obs is None and direct_obs is not None:
+                if len(calls) == 1 or (direct_obs_tool and direct_obs_tool == fn):
+                    obs = direct_obs
             is_err = _obs_is_error(obs)
             if is_err:
                 info["tool_errors"] += 1
@@ -1035,6 +1059,17 @@ for model_idx, model_name in enumerate(model_order):
                         tool_calls = int(result.tool_calls or 0)
                         test_exit_code = int(result.test_exit_code) if result.test_exit_code is not None else -1
                         err_str = str(result.error or "")
+                        if patch_txt:
+                            p_file = res_dir / "patches" / f"{tid}.patch"
+                            if not p_file.exists():
+                                p_file.parent.mkdir(parents=True, exist_ok=True)
+                                p_file.write_text(patch_txt + "\n", encoding="utf-8")
+                        test_out = getattr(result, "test_output", None) or ""
+                        if test_out:
+                            t_file = res_dir / "test_outputs" / f"{tid}.log"
+                            if not t_file.exists():
+                                t_file.parent.mkdir(parents=True, exist_ok=True)
+                                t_file.write_text(str(test_out), encoding="utf-8")
                     except Exception as exc:
                         resolved = False
                         patch_txt = ""

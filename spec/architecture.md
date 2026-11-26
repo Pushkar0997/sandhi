@@ -20,7 +20,7 @@ sandhi/
 │   └── cli.py                  ← `sandhi validate`, `sandhi pack`, `sandhi build-eval-nb`, and `sandhi push-eval-nb` entrypoints
 ├── notebooks/                  ← Generated zero-internet Kaggle 4×L4 offline evaluation notebooks (no data)
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
-│   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main): 31B model + sandhi_core stdlib skills
+│   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main): 31B model + sandhi-core stdlib skills
 │   └── gemma4_e4b_edge/        ← Track 2 ($10k Bonus): E4B model with calibrated low-think config
 ├── docs/                       ← Competition intelligence & official HARNESS_REFERENCE.md
 ├── spec/                       ← Spec-driven development v3 truth documents

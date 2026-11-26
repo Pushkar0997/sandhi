@@ -30,8 +30,8 @@ from sandhi.validator import pack_submission, validate_submission_dir
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FLAGSHIP_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship"
 EDGE_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge"
-LOCATE_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi_core" / "scripts" / "locate.py"
-VERIFY_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi_core" / "scripts" / "verify_delta.py"
+LOCATE_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi-core" / "scripts" / "locate.py"
+VERIFY_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi-core" / "scripts" / "verify_delta.py"
 
 
 def _copy_profile(src: Path, dst: Path) -> Path:
@@ -79,6 +79,24 @@ def test_INV1_validator_rules(tmp_path: Path) -> None:
         "temperature: 0.2\nmax_output_tokens: 65536\n", encoding="utf-8"
     )
     assert not validate_submission_dir(bad_tok).ok
+
+    # Non-kebab-case skill name (underscore) fails Google ADK Frontmatter check
+    bad_sk_under = _copy_profile(FLAGSHIP_DIR, tmp_path / "bad_sk_under")
+    sk_md = bad_sk_under / "skills" / "sandhi-core" / "SKILL.md"
+    sk_md.write_text(sk_md.read_text(encoding="utf-8").replace("name: sandhi-core", "name: sandhi_core"), encoding="utf-8")
+    r_under = validate_submission_dir(bad_sk_under)
+    assert not r_under.ok
+    assert any("kebab-case" in e.message for e in r_under.errors)
+
+    # Mismatched skill frontmatter name vs directory name fails ADK check
+    bad_sk_mismatch = _copy_profile(FLAGSHIP_DIR, tmp_path / "bad_sk_mismatch")
+    sk_md2 = bad_sk_mismatch / "skills" / "sandhi-core" / "SKILL.md"
+    sk_md2.write_text(
+        sk_md2.read_text(encoding="utf-8").replace("name: sandhi-core", "name: other-skill"), encoding="utf-8"
+    )
+    r_mis = validate_submission_dir(bad_sk_mismatch)
+    assert not r_mis.ok
+    assert any("must match skill directory name" in e.message for e in r_mis.errors)
 
 
 def test_INV2_prompt_and_termination_hygiene(tmp_path: Path) -> None:
@@ -384,6 +402,36 @@ def test_G03_holdout_split_and_notebook_builder(tmp_path: Path) -> None:
     assert t_info["tool_errors"] == 2
     assert t_info["edit_calls"] == 1 and t_info["edit_errors"] == 1
     assert t_info["skill_calls"] == 1 and t_info["skill_errors"] == 1
+
+    # Also verify swegemma's live single-observation ATIF layout (observation.content + extra.tool_name).
+    live_trace = tmp_path / "trace_swegemma_live.json"
+    live_trace.write_text(
+        json.dumps(
+            {
+                "steps": [
+                    {
+                        "tool_calls": [{"tool_call_id": "call_1", "function_name": "edit_file"}],
+                        "observation": {
+                            "content": json.dumps({"status": "error", "error_type": "FileEditError"}),
+                            "extra": {"tool_name": "edit_file"},
+                        },
+                    },
+                    {
+                        "tool_calls": [{"tool_call_id": "call_2", "function_name": "run_skill_script"}],
+                        "observation": {
+                            "content": json.dumps({"status": "ok", "stdout": "ok"}),
+                            "extra": {"tool_name": "run_skill_script"},
+                        },
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_info = fn_ns["_inspect_trace"](live_trace)
+    assert live_info["tool_errors"] == 1
+    assert live_info["edit_calls"] == 1 and live_info["edit_errors"] == 1
+    assert live_info["skill_calls"] == 1 and live_info["skill_errors"] == 0
 
     # Verify binary (.safetensors) files_b64 round-trip.
     bin_prof = _copy_profile(EDGE_DIR, tmp_path / "edge_with_bin")

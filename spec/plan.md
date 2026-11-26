@@ -34,7 +34,7 @@ Establish zero-defect packaging, deterministic AST skills, and a trustworthy 4×
 Push `gemma-4-31b-it-qat-w4a16-ct` reliably past the `0.24` ceiling (targeting `0.28–0.34+` on Public/Private LB) via controlled 2-draw Holdout-40 ablations on Kaggle 4×L4.
 
 **Deliverables**
-- **Ablation 1 (Skills vs Flat Surface):** Compare 31B pure flat 6-tool vs 31B + `sandhi_core` (`locate.py` + `verify_delta.py`) on Holdout-40 (2 draws each); keep only what wins by >= +2 tasks mean
+- **Ablation 1 (Skills vs Flat Surface):** Compare 31B pure flat 6-tool vs 31B + `sandhi-core` (`locate.py` + `verify_delta.py`) on Holdout-40 (2 draws each); keep only what wins by >= +2 tasks mean
 - **Ablation 2 (Context & Recovery Architecture):** Test read-only `AgentTool` code-analyzer isolation (`skip_summarization: true`) + compact edit-failure recovery + targeted test-delta protocol (defeating the 65.7%/34.3% double-trap)
 - **Ablation 3 (Test-Time Compute / Multi-Attempt Synthesis):** Test 2-stage `SequentialAgent` (Fast Solver → Diff/Delta Critic that only repairs syntax/empty/regression flaws without reverting valid spec-change patches) or `ParallelAgent` dual-hypothesis synthesis
 - **Ablation 4 (Targeted Data/LoRA Check — conditional):** Only if harness ablations plateau below ~55% on Holdout-40, test a tightly-scoped rank-16 edit-precision LoRA trained on verified multi-file/edit-recovery traces
@@ -71,7 +71,7 @@ Turn the battle-tested competition engine into an open-core sellable developer t
 **Deliverables**
 - Flip `Pushkar0997/sandhi` public under Apache 2.0 (compliant with Winner License)
 - Add `sandhi run` CLI supporting local Ollama, vLLM, and OpenAI-compatible endpoints on arbitrary Python repos
-- Package reusable skill packs (`sandhi_core`: AST graph locator, safe editor, test-delta verifier) + evaluation benchmark suite
+- Package reusable skill packs (`sandhi-core`: AST graph locator, safe editor, test-delta verifier) + evaluation benchmark suite
 - Publish technical writeup, architecture diagrams, and product landing page / enterprise air-gapped deployment guide
 
 ---
