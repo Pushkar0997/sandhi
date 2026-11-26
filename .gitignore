@@ -1,0 +1,33 @@
+# Secrets & credentials — never commit
+.env
+.env.*
+!.env.example
+*kaggle.json
+*secrets*.json
+
+# Competition data, snapshots, embeddings, weights, outputs (never redistribute)
+data/
+dist/
+results/
+*.zip
+*.tgz
+*.parquet
+*.npz
+*.whl
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Python & tooling caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+*.log
+.DS_Store
+Thumbs.db
