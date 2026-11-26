@@ -6,6 +6,24 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, Linux CI POSIX sort fix)
+
+**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines
+**Mode:** CI cross-platform determinism fix (`M0-EVAL-01`)
+**Tasks attempted:** M0-EVAL-01 (cross-platform Windows/Linux bundle digest parity)
+**Landed:**
+- Caught a cross-platform `WindowsPath` (case-insensitive) vs `PosixPath` (case-sensitive) sort discrepancy on GitHub Actions Linux CI (`spec-gate` run `45781587053`): `skills/sandhi_core/SKILL.md` sorted after `scripts/` on Windows and before `scripts/` on Linux.
+- Fixed `src/sandhi/validator.py` (`_sorted_files`, `compute_bundle_digest`, `pack_submission`) and `src/sandhi/holdout.py` (`_embed_validated_profile`, Cell 3 `_bundle_digest`, `write_kaggle_eval_notebook` LF write) to sort strictly by `p.relative_to(root_dir).as_posix()`.
+- Rebuilt `notebooks/sandhi_{sanity3,holdout40}_eval.ipynb` with canonical OS-independent digests (`gemma4_31b_flagship`: `385763ce7286`; `gemma4_e4b_edge`: `7a4fe54a041b`) and verified `15/15` local tests + `spec_lint.py --strict`.
+**Did not land:** Live 4×L4 execution (still blocked on `Kaggle/kaggle-cli#1140` + local `KAGGLE_API_TOKEN` for `sandhi push-eval-nb`).
+**Compute / remote resources:** Local PC lightweight only (<5s); GitHub Actions CI (`ubuntu-latest`); 0 Codespaces running; `0s` Kaggle GPU spent (30h remaining).
+**Blockers:** Upstream `Kaggle/kaggle-cli#1140` — unblocked once `KAGGLE_API_TOKEN` (or `~/.kaggle/access_token`) is configured for `python -m sandhi push-eval-nb`.
+**Noticed, did not fix:** None new beyond prior entry (M3 Apache 2.0 attribution check for local-eval sandbox helper; LoRA dataset mount if >50 MB adapters are added in M1/M2).
+**Spec changes:** Updated canonical 31B digest in `spec/evals.md` (`385763ce7286`).
+**Next action:** Confirm green GitHub Actions Linux CI + final independent `spec-verifier` pass, then hand off exact `sandhi push-eval-nb` unblock command.
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, verifier fixes)
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines

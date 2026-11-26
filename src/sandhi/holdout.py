@@ -140,14 +140,16 @@ def _embed_validated_profile(submission_dir: Path) -> tuple[EmbeddedProfile, Val
     root_dir = submission_dir.resolve()
     files_utf8: dict[str, str] = {}
     files_b64: dict[str, str] = {}
-    for p in sorted(root_dir.rglob("*")):
-        if p.is_file():
-            rel = str(p.relative_to(root_dir)).replace("\\", "/")
-            raw = p.read_bytes()
-            if p.suffix.lower() in TEXT_EXTENSIONS:
-                files_utf8[rel] = raw.decode("utf-8")
-            else:
-                files_b64[rel] = base64.b64encode(raw).decode("ascii")
+    for p in sorted(
+        (q for q in root_dir.rglob("*") if q.is_file()),
+        key=lambda q: q.relative_to(root_dir).as_posix(),
+    ):
+        rel = p.relative_to(root_dir).as_posix()
+        raw = p.read_bytes()
+        if p.suffix.lower() in TEXT_EXTENSIONS:
+            files_utf8[rel] = raw.decode("utf-8")
+        else:
+            files_b64[rel] = base64.b64encode(raw).decode("ascii")
     model = next(iter(report.models))
     profile = EmbeddedProfile(
         name=root_dir.name,
@@ -1227,13 +1229,13 @@ def build_kaggle_eval_notebook(
         "import json\n\n"
         "def _bundle_digest(submission_dir: Path) -> str:\n"
         "    h = hashlib.sha256()\n"
-        '    for p in sorted(submission_dir.rglob("*")):\n'
-        "        if p.is_file():\n"
-        '            rel = str(p.relative_to(submission_dir)).replace("\\\\", "/")\n'
-        '            h.update(rel.encode("utf-8"))\n'
-        '            h.update(b"\\x00")\n'
-        "            h.update(p.read_bytes())\n"
-        '            h.update(b"\\x00")\n'
+        '    files = sorted((p for p in submission_dir.rglob("*") if p.is_file()), key=lambda p: p.relative_to(submission_dir).as_posix())\n'
+        "    for p in files:\n"
+        "        rel = p.relative_to(submission_dir).as_posix()\n"
+        '        h.update(rel.encode("utf-8"))\n'
+        '        h.update(b"\\x00")\n'
+        "        h.update(p.read_bytes())\n"
+        '        h.update(b"\\x00")\n'
         "    return h.hexdigest()[:12]\n\n"
         f"EVAL_SPEC = {repr(eval_spec)}\n"
         'print("Loaded EVAL_SPEC:", EVAL_SPEC["mode"], len(EVAL_SPEC["task_ids"]), "tasks,", '
@@ -1494,5 +1496,5 @@ def write_kaggle_eval_notebook(
         seed=seed,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(notebook, indent=1) + "\n", encoding="utf-8")
+    output_path.write_bytes((json.dumps(notebook, indent=1) + "\n").encode("utf-8"))
     return embedded

@@ -316,15 +316,22 @@ def _validate_agent_cfg(
                     _validate_agent_cfg(sub_cfg, sub_path, root_dir, report, is_root=False)
 
 
+def _sorted_files(root_dir: Path) -> list[Path]:
+    """Return all regular files under root_dir sorted by canonical POSIX relative path (OS-independent)."""
+    return sorted(
+        (p for p in root_dir.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(root_dir).as_posix(),
+    )
+
+
 def compute_bundle_digest(submission_dir: Path) -> str:
     h = hashlib.sha256()
-    for p in sorted(submission_dir.rglob("*")):
-        if p.is_file():
-            rel = str(p.relative_to(submission_dir)).replace("\\", "/")
-            h.update(rel.encode("utf-8"))
-            h.update(b"\x00")
-            h.update(p.read_bytes())
-            h.update(b"\x00")
+    for p in _sorted_files(submission_dir):
+        rel = p.relative_to(submission_dir).as_posix()
+        h.update(rel.encode("utf-8"))
+        h.update(b"\x00")
+        h.update(p.read_bytes())
+        h.update(b"\x00")
     return h.hexdigest()[:12]
 
 
@@ -419,10 +426,9 @@ def pack_submission(submission_dir: Path, output_zip: Path) -> ValidationReport:
     output_zip.parent.mkdir(parents=True, exist_ok=True)
     root_dir = submission_dir.resolve()
     with zipfile.ZipFile(output_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-        for p in sorted(root_dir.rglob("*")):
-            if p.is_file():
-                arcname = str(p.relative_to(root_dir)).replace("\\", "/")
-                zf.write(p, arcname=arcname)
+        for p in _sorted_files(root_dir):
+            arcname = p.relative_to(root_dir).as_posix()
+            zf.write(p, arcname=arcname)
     with zipfile.ZipFile(output_zip, "r") as zf:
         bad = zf.testzip()
         if bad is not None:

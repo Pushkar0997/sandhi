@@ -80,7 +80,7 @@ One per invariant in `CONTRACT.md`.
 
 | Criterion | Verdict | Evidence |
 |---|---|---|
-| Local spec lint, 15 unit tests (`INV-1..6`, `G-01..04`, `N-01..05`), dual-track validate/pack | PASS | `spec_lint.py --strict` (0 errors, 0 warnings), `pytest tests/ -v` (15 passed in 2.48s), `sandhi validate` & `sandhi pack` on 31B (`e5621f4264d0`) and E4B (`7a4fe54a041b`) |
+| Local spec lint, 15 unit tests (`INV-1..6`, `G-01..04`, `N-01..05`), dual-track validate/pack | PASS | `spec_lint.py --strict` (0 errors, 0 warnings), `pytest tests/ -v` (15 passed), `sandhi validate` & `sandhi pack` on 31B (`385763ce7286`, canonical POSIX sort) and E4B (`7a4fe54a041b`) |
 | Stratified Holdout-40 notebook & REST push dry-run (`enableInternet=False`, `isPrivate=True`, `NvidiaL4`, all 6 inputs) | PASS | `notebooks/sandhi_sanity3_eval.ipynb`, `notebooks/sandhi_holdout40_eval.ipynb`, `sandhi push-eval-nb --dry-run`, `test_G03` & `test_G04` |
 | Live Kaggle 4×L4 data-source mount & sanity3/Holdout-40 execution | BLOCKED (upstream MCP bug) | Confirmed `Kaggle/kaggle-cli#1140` (`save_notebook` drops all `*DataSources`; 0-GPU CPU probes v3/v4 mounted `TOP: []`); v9 QuickSaved cleanly (`0s` GPU used); unblocked once `KAGGLE_API_TOKEN` or `~/.kaggle/kaggle.json` is set for `sandhi push-eval-nb` |
 
