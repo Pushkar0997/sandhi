@@ -6,6 +6,26 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, LB Submit #1 & E4B v3 ready)
+
+**Milestone:** M0 (`M0-SUB-01` queued!) + M2 (`gemma4_e4b_edge_v3` built & staged)
+**Mode:** Human-approved Kaggle LB Submission #1 + E4B v2 trace forensics + E4B v3 design & clean overnight wrap-up
+**Tasks attempted:** M0-EVAL-01..03 (verified & ticked `[x]`), M0-SUB-01 (submitted, awaiting ~20–24h scoring), M2-E4B-01 (`gemma4_e4b_edge_v3` built, validated & QuickSaved)
+**Landed:**
+- Completed independent read-only `spec-verifier` audit (`PASS` on `M0-EVAL-01`, `M0-EVAL-02`, `M0-EVAL-03`; `PARTIAL` on `M2-E4B-01` pending thinking-budget ablation & `<40%` edit-error rate). Closed `M0-EVAL-01..03` in `spec/tasks.md` (`fa8be7c`), removed stale `dist/gemma4_31b_flagship.zip`, and synced `spec/architecture.md` + `tests/test_validator_and_skills.py`.
+- **Submitted Daily LB Submission #1 (`M0-SUB-01`, human-approved):** Uploaded `dist/sandhi_31b_v0_0657e72e2feb.zip` (`7,298` bytes, `gemma4_31b_flagship`, digest `0657e72e2feb`, Holdout-40 `19.0/40 = 47.5%`) for Team **Vimarsha** → Kaggle submission **`ref=58959615`** (`2026-11-26T17:50:12Z`, `0s` GPU quota spent).
+- Ran `0s`-GPU trace forensics on all 80 E4B v2 traces: Stage 2 only edited `16/80` runs (often trusting Stage 1 / passing existing tests under the 65.7% double-trap), and `121/133` `edit_file` failures were `"old_string not found"` (including JSON backslash-escaped quotes `\"` causing `SyntaxError`s like `fastapi_14306`).
+- Built, validated (`0` errors/warnings, digest `8bfbe707219c`), and added CI test coverage for **`submissions/gemma4_e4b_edge_v3/`**: 2-stage `SequentialAgent` combining mandatory `/tmp/repro.py` TDD + sibling/caller grep + `/tmp/apply_fix.py` Python edit fallback (Stage 1) with a fresh-context **decision-gated** verifier that never over-edits passing fixes and aggressively repairs/replaces failing ones via an alternative hypothesis (Stage 2, `max_tool_calls: 48`, `max_time_minutes: 7`).
+- QuickSaved private Kaggle notebook `pushkarkumar0997/sandhi-holdout40-e4b-v3` v1 (`kernelId=147659954`, `draws=1`, `enableInternet=False`, `NvidiaL4`, `0s` GPU spent) ready for tomorrow morning.
+**Did not land:** Live 4×L4 execution of E4B v3 (`sanity3` + Draw 1) and `M0-SUB-01` scoring verification (~20–24h queue) — intentionally stopped cleanly per user request (late night; zero overnight jobs left running).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running (`gh cs list` empty); **0 active Kaggle GPU sessions running** (`time_reserved = 0s`); Kaggle GPU quota `88977s` (`24.72h`) used / `108000s` (`30.0h`) weekly — **`5.28h` remaining** before `2026-11-28T00:00:00Z` full 30h reset.
+**Blockers:** None — clean overnight handoff.
+**Noticed, did not fix:** Check `get_competition_submission(ref=58959615)` once scoring finishes (~20–24h) to verify `total_bytes` (`~80–110 KB` normal vs `~3 KB` silent crash) and record Public LB score before ticking `M0-SUB-01`.
+**Spec changes:** Updated `spec/architecture.md` (added `gemma4_e4b_edge_v3/`), `BRIEF.md` (exact team name `Vimarsha` + `ref=58959615`), and `tests/test_validator_and_skills.py`.
+**Next action:** Tomorrow (Nov 27 UTC, after `05:30 AM IST`): (1) check `ref=58959615` LB status/score & `total_bytes`; (2) dry-run `gemma4_e4b_edge_v3` on `sanity3` (~0.5h quota) + Draw 1 Holdout-40 (~3.8h quota) using the remaining `5.28h` pre-reset quota; (3) get Pushkar's approval to upload Daily Submission #2 (`dist/sandhi_e4b_v2_459798db7d0c.zip`, `18.75%` 2-draw verified) to put **Vimarsha** on the Small Model LB!
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, Holdout-40 31B & E4B v2 complete)
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines (+ M2-E4B-01 promoted!)

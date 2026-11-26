@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 FLAGSHIP_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship"
 EDGE_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge"
 EDGE_V2_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge_v2"
+EDGE_V3_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge_v3"
 LOCATE_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi-core" / "scripts" / "locate.py"
 VERIFY_SCRIPT = FLAGSHIP_DIR / "skills" / "sandhi-core" / "scripts" / "verify_delta.py"
 
@@ -54,6 +55,10 @@ def test_INV1_validator_rules(tmp_path: Path) -> None:
     re4_v2 = validate_submission_dir(EDGE_V2_DIR)
     assert re4_v2.ok, re4_v2.errors
     assert re4_v2.models == {"gemma-4-e4b-it-qat-w4a16-ct"}
+
+    re4_v3 = validate_submission_dir(EDGE_V3_DIR)
+    assert re4_v3.ok, re4_v3.errors
+    assert re4_v3.models == {"gemma-4-e4b-it-qat-w4a16-ct"}
 
     # Disallowed extension (.bin) fails
     bad_ext = _copy_profile(EDGE_DIR, tmp_path / "bad_ext")

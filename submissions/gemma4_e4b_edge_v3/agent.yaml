@@ -1,0 +1,8 @@
+name: sandhi_edge_e4b_v3
+agent_class: SequentialAgent
+description: >-
+  Repro-first TDD + surgical Python-fallback editor (Stage 1) followed by a
+  fresh-context decision-gated verifier and alternative-hypothesis repairer (Stage 2).
+sub_agents:
+  - config_path: sub_agents/solver.yaml
+  - config_path: sub_agents/verifier.yaml

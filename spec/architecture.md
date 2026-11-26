@@ -22,7 +22,8 @@ sandhi/
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
 │   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main): 31B model + sandhi-core stdlib skills
 │   ├── gemma4_e4b_edge/        ← Track 2 ($10k Bonus) v1 baseline: E4B calibrated low-think
-│   └── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver→verifier
+│   ├── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver→verifier
+│   └── gemma4_e4b_edge_v3/     ← Track 2 ($10k Bonus) v3 candidate: TDD repro-first + Python-fallback editor + decision-gated verifier
 ├── docs/                       ← Competition intelligence & official HARNESS_REFERENCE.md
 ├── spec/                       ← Spec-driven development v3 truth documents
 ├── scripts/                    ← Portable enforcement (`spec_lint.py`, `spec-gate.sh`, `protect-contract.sh`)

@@ -2,34 +2,34 @@
 
 *One page (<= 80 lines). Read in 3 minutes. Rewritten whenever state changes.*
 
-**What this is:** Deterministic AST-grounded patch engine and local-first open-weight SWE agent runtime for Gemma 4 (2B–31B) — competing as team **Vimarhsa** for the \$65k Main + \$10k Small Model prizes in Kaggle's Gemma 4 Developer Agent Competition and built to ship as an Apache 2.0 developer product.
+**What this is:** Deterministic AST-grounded patch engine and local-first open-weight SWE agent runtime for Gemma 4 (2B–31B) — competing as team **Vimarsha** for the \$65k Main + \$10k Small Model prizes in Kaggle's Gemma 4 Developer Agent Competition and built to ship as an Apache 2.0 developer product.
 **Repo:** `https://github.com/Pushkar0997/sandhi` (private during competition) · **Competition:** `https://www.kaggle.com/competitions/gemma-4-developer-agent`
 
 ---
 
 ## Where things stand
 
-**Milestone:** M0 (complete pending LB Submit #1) → entering M1 (31B Flagship) & M2 (E4B Small Model) (Deadline: 2026-12-02 23:59 UTC)
-**Exit criteria:** Offline validator + Holdout-40 verified on Kaggle 4×L4; 2-draw baselines logged for 31B & E4B; Daily Submission #1 queued after human approval.
-**Progress:** All 3 Holdout-40 2-draw runs (`240` runs, `0` harness crashes) **COMPLETE** on branch `feat/m0-eval-01-holdout-harness`:
-- **31B Flagship (`0657e72e2feb`):** **`19.0 ± 0.0 / 40` (`47.5%`**, Draw 1 `19`, Draw 2 `19`, Pass@2 `21/40 = 52.5%`, `proj_120_h = 10.36h`, `skill_calls = 0`, `timeouts = 13.75%`, `empty = 12.5%`).
-- **E4B v1 Baseline (`7a4fe54a041b`):** **`5.5 ± 0.5 / 40` (`13.75%`**, Pass@2 `8/40 = 20.0%`, `proj_120_h = 2.98h`).
-- **E4B v2 `SequentialAgent` (`459798db7d0c`, PROMOTED):** **`7.5 ± 1.5 / 40` (`18.75%`**, Draw 1 `9`, Draw 2 `6`, **`+2.0` tasks / `+36.4%` vs v1**, Pass@2 `10/40 = 25.0%`, **`0` timeouts**, `proj_120_h = 3.98h`!).
-**Last done:** Collected all Holdout-40 metrics, packed & validated both LB zips in `dist/`, updated `spec/evals.md`, awaiting independent `spec-verifier` and Pushkar's go-ahead for **Daily Submission #1 (Nov 26 UTC)**.
-**Next:** Get human approval to upload Daily Submission #1 (31B `0657e72e2feb` tonight + E4B v2 `459798db7d0c` tomorrow, `0s` GPU quota!), then use remaining `5.28h` / fresh Nov 28 `30h` quota for M1 31B (drop unused skill schema + cut timeouts/empty patches) & M2 E4B `ParallelAgent` Best-of-2.
-**Active remote resources:** none (0 active Kaggle GPU runs, 0 Codespaces; Kaggle GPU quota `24.72h` / `30.0h` used — `5.28h` left before full 30h reset at `2026-11-28 00:00 UTC`).
+**Milestone:** M0 (`M0-EVAL-01..03` verified `[x]`; `M0-SUB-01` queued!) → entering M1 (31B) & M2 (E4B) (Deadline: 2026-12-02 23:59 UTC)
+**Exit criteria:** Confirm `ref=58959615` LB score + `total_bytes` (~20–24h), submit E4B v2 for Nov 27 UTC slot, then run M1 31B & M2 E4B v3 surges after Nov 28 30h quota reset.
+**Progress:** On branch `feat/m0-eval-01-holdout-harness`:
+- **Daily LB Submit #1 LIVE (`Vimarsha`, `ref=58959615`, `2026-11-26T17:50:12Z`):** 31B Flagship (`0657e72e2feb`, Holdout-40 **`19.0±0.0/40 = 47.5%`**, `proj_120_h = 10.36h`, `0s` GPU spent).
+- **Track 2 E4B v2 (`459798db7d0c`, PROMOTED):** Holdout-40 **`7.5±1.5/40 = 18.75%`** (`+2.0` tasks / `+36.4%` vs v1 `13.75%`, Pass@2 `25.0%`, `0` timeouts, `proj_120_h = 3.98h`). Packed & ready in `dist/sandhi_e4b_v2_459798db7d0c.zip` for Nov 27 UTC!
+- **Track 2 E4B v3 (`8bfbe707219c`, READY TO TEST):** TDD `/tmp/repro.py` + `/tmp/apply_fix.py` JSON-escape fallback + fresh-context decision-gated verifier; validated (`0` errors) and QuickSaved as `pushkarkumar0997/sandhi-holdout40-e4b-v3` v1 (`147659954`).
+**Next:** Tomorrow (Nov 27): (1) check `ref=58959615` LB score & `total_bytes`; (2) run `gemma4_e4b_edge_v3` `sanity3` + Draw 1 Holdout-40 using remaining `5.28h` quota before Nov 28 `05:30 AM IST` reset; (3) with Pushkar's go-ahead, submit Daily Submission #2 (`dist/sandhi_e4b_v2_459798db7d0c.zip`).
+**Active remote resources:** none (0 active Kaggle GPU runs, 0 Codespaces, 0 background tasks; Kaggle GPU quota `24.72h / 30.0h` used — **`5.28h` remaining** before `2026-11-28 00:00 UTC` full 30h reset).
 
 ---
 
 ## Prompt for the next session
 
-Copy into this chat (or a fresh session):
+Copy into this chat (or a fresh session) tomorrow morning:
 
 ```
 Read BRIEF.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top entry of AGENT_LOG.md.
 Continue on feat/m0-eval-01-holdout-harness:
-- Verify Daily Submission #1 status & total_bytes on Kaggle LB (Vimarhsa).
-- After Nov 28 00:00 UTC quota reset (or using remaining 5.28h carefully), run M1 31B ablations (flat 6-tool + timeout/empty-patch rescue) and M2-E4B-02 (ParallelAgent Best-of-2 on top of E4B v2 18.75%!).
+- Check Kaggle LB submission ref=58959615 (Vimarsha, 31B) status, Public LB score, and total_bytes (~80-110 KB expected vs ~3 KB crash).
+- Dry-run submissions/gemma4_e4b_edge_v3 (digest 8bfbe707219c) on sanity3 (~0.5h quota) then Holdout-40 Draw 1 (~3.8h quota) within our 5.28h pre-reset quota.
+- Ask Pushkar for go-ahead to submit Daily Submission #2 (Nov 27 UTC): dist/sandhi_e4b_v2_459798db7d0c.zip (18.75% 2-draw verified).
 ```
 
 ---
