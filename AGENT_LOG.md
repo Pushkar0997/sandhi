@@ -6,6 +6,29 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, live 4×L4 sanity3 pass & Holdout-40 launch)
+
+**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines
+**Mode:** live Kaggle 4×L4 sanity verification + Holdout-40 baseline launch (`M0-EVAL-01`..`M0-EVAL-03`)
+**Tasks attempted:** M0-EVAL-01 (live 4×L4 verification), M0-EVAL-02 & M0-EVAL-03 (launched)
+**Landed:**
+- Verified `pushkarkumar0997/sandhi-sanity3-eval` v10 QuickSave metadata via Kaggle MCP (`NvidiaL4`, `is_private=true`, `enable_internet=false`, all 6 inputs attached) and executed live 4×L4 `sanity3` v11 (`16.3m`, `2001s` GPU quota):
+  - Harness + scorer-like Python 3.13 sandbox (`99` wheels) + 4× NVIDIA L4 (`88.1 GiB`) worked end-to-end; `gemma4_e4b_edge` (`7a4fe54a041b`) ran with `0` harness errors, `0/3` solved, `66.1s/task` avg (`proj_120_h = 2.45h`), `1` empty patch (`fastapi_11194` failed 3 `edit_file` matches).
+  - Caught critical Google ADK `Frontmatter` validation bug on 31B (`sandhi_core` rejected for underscore; ADK requires lowercase kebab-case matching folder name) AND caught `swegemma`'s live single-observation ATIF schema (`observation.content` + `extra.tool_name`).
+- Landed commit `2d0b42a` (`fix(skills): M0-EVAL-01 enforce ADK kebab-case skill names and live ATIF trace parsing`, Linux CI `spec-gate` run `45791925822` green in `15s`): renamed `skills/sandhi_core` → `skills/sandhi-core` (new 31B digest `0657e72e2feb`), hardened `src/sandhi/validator.py` with strict ADK kebab-case/dir-match/description validation, added fail-fast `load_skill_from_dir` preflight before vLLM boot, fixed `_inspect_trace` for single-observation ATIF + saved `.patch`/`.log` artifacts, and updated unit tests (`15/15` passing).
+- Executed live 4×L4 `sanity3` v12 on `gemma4_31b_flagship` (`0657e72e2feb`, `21.8m`, `2661s` GPU quota): **2/3 solved (66.7%)** — `fastapi_11194` `True` (`299.5s`), `rich_2725` `True` (`223.8s`), `httpx_3672` `False` (`290.9s`); `0` harness errors, `0` empty patches, `0` timeouts, `0/14` edit errors (`0.0%`), `271.4s/task` avg (`proj_120_h = 9.3h`), ADK skill `sandhi-core` preflight OK.
+- Launched both 2-draw Holdout-40 baselines concurrently on Kaggle 4×L4 (`enableInternet=False`, private) and confirmed both passed the 3.5-minute startup/preflight window (`RUNNING`):
+  - `pushkarkumar0997/sandhi-holdout40-31b` v2 (`kernelId=147570354`, `gemma4_31b_flagship`, digest `0657e72e2feb`, 40 tasks × 2 draws, ETA ~5–6h)
+  - `pushkarkumar0997/sandhi-holdout40-e4b` v2 (`kernelId=147570365`, `gemma4_e4b_edge`, digest `7a4fe54a041b`, 40 tasks × 2 draws, ETA ~1.6h)
+**Did not land:** Holdout-40 completion metrics & independent `spec-verifier` sign-off on `M0-EVAL-01`..`M0-EVAL-03` (both Holdout-40 runs are currently executing on Kaggle; paused active polling to preserve user's 5-hour assistant quota ahead of reset).
+**Compute / remote resources:** Local PC lightweight only (<5s); GitHub Actions CI (`spec-gate` run `45791925822` passed); 0 Codespaces running (`gh cs list` empty); Kaggle GPU quota `5711s` (~1.59h) used / `108000s` (30h) weekly (resets `2026-11-28T00:00:00Z`), with **2 active 4×L4 sessions running** (`sandhi-holdout40-31b` v2 & `sandhi-holdout40-e4b` v2, `85879s` reserved until completion).
+**Blockers:** None — awaiting completion of active Kaggle 4×L4 Holdout-40 notebooks.
+**Noticed, did not fix:** 31B solved 2/3 in `sanity3` v12 with `0` `sandhi-core` skill calls (used `run_command`/`read_file` directly); evaluate full Holdout-40 traces in `M1-ABL-01` before deciding whether to keep or remove skill schemas. E4B's `fastapi_11194` failed 3 `edit_file` matches resulting in a `0B` patch (track `edit_error_rate` in Holdout-40 for `M2-E4B-01`).
+**Spec changes:** Updated `spec/architecture.md` (Holdout-40 notebook promoted to `supported`; `sandhi-core`), `spec/evals.md` (recorded live `sanity3` v11/v12 verdicts & active Holdout-40 v2 jobs), `spec/decisions.md`, `spec/plan.md`, `spec/tasks.md` (`sandhi-core`), and `BRIEF.md`.
+**Next action:** After user quota reset / ~17:05 IST (E4B) & ~21:00 IST (31B), check `get_notebook_session_status` on `sandhi-holdout40-e4b` and `sandhi-holdout40-31b`, download `eval_summary.json`, `eval_results.csv`, and `trace_diagnostics.json`, record Holdout-40 baseline verdicts in `spec/evals.md`, run independent `spec-verifier` before ticking `M0-EVAL-01`..`M0-EVAL-03`, and present results for human approval before Kaggle LB submission (`M0-SUB-01`).
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, Linux CI POSIX sort fix)
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines

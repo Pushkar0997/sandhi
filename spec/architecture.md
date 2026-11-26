@@ -46,7 +46,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Deterministic submission zip packaging + SHA-256 digest (`sandhi pack`) | supported | M0 — reproducible submissions & variance tracking |
 | Stdlib AST symbol/caller/test locator (`locate.py`, handles `async def`) | supported | M0/M1 — fast localization without graph-tool failures |
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
-| Kaggle 4×L4 Holdout-40 automated evaluation notebook | in progress (generator & REST dry-run supported; live 4×L4 execution pending `KAGGLE_API_TOKEN`) | M0/M1 — statistical A/B ablation before LB submits |
+| Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported (proven live on 4×L4 `sanity3` v11/v12; Holdout-40 v2 running) | M0/M1 — statistical A/B ablation before LB submits |
 | Multi-candidate `ParallelAgent` / `SequentialAgent` solver+selector (E4B & 31B) | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |

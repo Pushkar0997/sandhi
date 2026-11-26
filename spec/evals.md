@@ -76,12 +76,14 @@ One per invariant in `CONTRACT.md`.
 **Closes?** No — M0 closes once `M0-EVAL-01`..`M0-SUB-01` complete with recorded 4×L4 evidence.
 **Caveats carried forward:** Verify `sandhi-core` skill tool-call reliability on 31B and E4B during `M1-ABL-01` before keeping skills enabled on final submissions.
 
-### 2026-11-26 — M0-EVAL-01 offline holdout generator & Kaggle MCP probe (pre-REST push)
+### 2026-11-26 — M0-EVAL-01 live Kaggle 4×L4 `sanity3` verification & Holdout-40 launch
 
 | Criterion | Verdict | Evidence |
 |---|---|---|
-| Local spec lint, 15 unit tests (`INV-1..6`, `G-01..04`, `N-01..05`), dual-track validate/pack | PASS | `spec_lint.py --strict` (0 errors, 0 warnings), `pytest tests/ -v` (15 passed), `sandhi validate` & `sandhi pack` on 31B (`385763ce7286`, canonical POSIX sort) and E4B (`7a4fe54a041b`) |
-| Stratified Holdout-40 notebook & REST push dry-run (`enableInternet=False`, `isPrivate=True`, `NvidiaL4`, all 6 inputs) | PASS | `notebooks/sandhi_sanity3_eval.ipynb`, `notebooks/sandhi_holdout40_eval.ipynb`, `sandhi push-eval-nb --dry-run`, `test_G03` & `test_G04` |
-| Live Kaggle 4×L4 data-source mount & sanity3/Holdout-40 execution | BLOCKED (upstream MCP bug) | Confirmed `Kaggle/kaggle-cli#1140` (`save_notebook` drops all `*DataSources`; 0-GPU CPU probes v3/v4 mounted `TOP: []`); v9 QuickSaved cleanly (`0s` GPU used); unblocked once `KAGGLE_API_TOKEN` or `~/.kaggle/kaggle.json` is set for `sandhi push-eval-nb` |
+| Local spec lint, 15 unit tests (`INV-1..6`, `G-01..04`, `N-01..05`), dual-track validate/pack | PASS | `spec_lint.py --strict` (0 errors, 0 warnings), `pytest tests/ -v` (15 passed), GitHub Actions Linux CI `spec-gate` run `45791925822` (`15s`, green); 31B (`0657e72e2feb`, ADK kebab-case `sandhi-core`) and E4B (`7a4fe54a041b`) |
+| Live 4×L4 `sanity3` (`gemma4_e4b_edge`, digest `7a4fe54a041b`, `sandhi-sanity3-eval` v11) | PASS (harness) | `0/3` solved (`fastapi_11194`, `rich_2725`, `httpx_3672`), `0` harness errors, `0` timeouts, `1/3` empty patch (`fastapi_11194` failed 3 `edit_file` matches), `66.1s/task` avg (`proj_120_h = 2.45h`), `4× NVIDIA L4 (88.1 GiB)`, `enableInternet=False` |
+| Live 4×L4 `sanity3` (`gemma4_31b_flagship`, digest `0657e72e2feb`, `sandhi-sanity3-eval` v12) | PASS | `2/3` solved (**66.7%**: `fastapi_11194` `True` 299.5s, `rich_2725` `True` 223.8s, `httpx_3672` `False` 290.9s), `0` harness errors, `0` empty patches, `0` timeouts, `0/14` edit errors (`0.0%`), ADK preflight `sandhi-core` OK, `271.4s/task` avg (`proj_120_h = 9.3h`) |
+| Live 4×L4 2-draw Holdout-40 baselines (`M0-EVAL-02` / `M0-EVAL-03`) | RUNNING | Launched concurrently on 4×L4 (`enableInternet=False`, private): `pushkarkumar0997/sandhi-holdout40-31b` v2 (`kernelId=147570354`, digest `0657e72e2feb`, ~5–6h) & `pushkarkumar0997/sandhi-holdout40-e4b` v2 (`kernelId=147570365`, digest `7a4fe54a041b`, ~1.6h); both passed 3.5m startup/preflight check |
 
-**Closes?** No — `M0-EVAL-01` code/notebooks are verified locally and QuickSaved on Kaggle; live 4×L4 execution (`M0-EVAL-02`/`M0-EVAL-03`) awaits `KAGGLE_API_TOKEN` (or UI input attachment) for `sandhi push-eval-nb`.
+**Closes?** Not yet — `M0-EVAL-01` is proven live on 4×L4; awaiting completion of both 2-draw Holdout-40 runs (`M0-EVAL-02`, `M0-EVAL-03`) and independent `spec-verifier` review before ticking checkboxes and requesting human approval for Daily Submission #1 (`M0-SUB-01`).
+**Caveats carried forward:** On `sanity3` v12, 31B solved 2/3 with `0` `sandhi-core` skill calls (preferred `run_command` + `read_file` directly) — inspect full Holdout-40 traces and A/B test skills vs flat 6-tool in `M1-ABL-01`. On `sanity3` v11, E4B failed `edit_file` matching on `fastapi_11194` — inspect Holdout-40 `edit_error_rate` for `M2-E4B-01`.

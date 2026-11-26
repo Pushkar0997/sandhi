@@ -10,32 +10,36 @@
 ## Where things stand
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines (Deadline: 2026-12-02 23:59 UTC — 6 days left)
-**Exit criteria:** Offline validator + deterministic AST skills green; 40-task holdout harness running on Kaggle 4×L4; first verified 31B and E4B submissions queued cleanly.
-**Progress:** 3 of 7 M0 tasks landed + `M0-EVAL-01` evaluator/notebook/REST-pusher built & tested (`15/15` unit tests, `spec_lint --strict` clean) on branch `feat/m0-eval-01-holdout-harness`.
-**Last done:** `M0-EVAL-01` (code & notebooks ready) — Built deterministic Holdout-40 (`16 fastapi + 16 rich + 7 requests + 1 httpx` doubly-verified sound tasks), scorer-like Python 3.13 sandbox notebook generator (`sandhi build-eval-nb`), and Kaggle REST push workaround (`sandhi push-eval-nb`) for upstream Kaggle MCP bug `Kaggle/kaggle-cli#1140`.
-**Next:** Unblock live 4×L4 push by setting `KAGGLE_API_TOKEN` (or `~/.kaggle/access_token`), run `sandhi push-eval-nb` for `sanity3` (~20m), then run 2-draw Holdout-40 (`M0-EVAL-02`/`M0-EVAL-03`) before requesting approval for Daily Submission #1.
-**Active remote resources:** none (0 Codespaces running; `0s` Kaggle GPU spent — 30h GPU / 20h TPU remaining, resets 2026-11-28 00:00 UTC; private draft `pushkarkumar0997/sandhi-sanity3-eval` v9 QuickSaved cleanly).
+**Exit criteria:** Offline validator + deterministic AST skills green; 40-task holdout harness verified on Kaggle 4×L4; 2-draw Holdout-40 baselines logged; first verified 31B submission queued after human approval.
+**Progress:** `M0-EVAL-01` proven live on Kaggle 4×L4 (`sanity3` v11/v12 passed); **both 2-draw Holdout-40 baselines (`M0-EVAL-02` & `M0-EVAL-03`) are currently `RUNNING` on Kaggle 4×L4** on branch `feat/m0-eval-01-holdout-harness`.
+**Last done:** Fixed Google ADK kebab-case skill naming (`sandhi-core`, digest `0657e72e2feb`), hardened `validator.py` & live ATIF trace parsing (`2d0b42a`, CI green), verified 31B `sanity3` v12 = **2/3 solved (66.7%, 0 edit errors, `proj_120_h=9.3h`)** and E4B `sanity3` v11 = `0/3` (`0` harness errors, `66.1s/task`, `proj_120_h=2.45h`), and launched both 2-draw Holdout-40 notebooks.
+**Next:** Collect finished `eval_summary.json`, `eval_results.csv`, `trace_diagnostics.json` from both Holdout-40 Kaggle runs, log verdicts in `spec/evals.md`, run independent `spec-verifier` before ticking `M0-EVAL-01`..`M0-EVAL-03`, and pause for human approval before Kaggle LB submission (`M0-SUB-01`).
+**Active remote resources:**
+- `pushkarkumar0997/sandhi-holdout40-e4b` v2 (`kernelId=147570365`, E4B `7a4fe54a041b`, `RUNNING`, ETA ~17:05 IST)
+- `pushkarkumar0997/sandhi-holdout40-31b` v2 (`kernelId=147570354`, 31B `0657e72e2feb`, `RUNNING`, ETA ~21:00 IST)
+- 0 Codespaces running; Kaggle GPU quota: `1.59h` used / `30h` weekly (`resets 2026-11-28 00:00 UTC`).
 
 ---
 
 ## Prompt for the next session
 
-Copy into any coding agent in a dedicated project window (`D:\coding_work\Artificial_Intelligence\sandhi`):
+Copy into this chat (or a fresh session) once ready to resume:
 
 ```
-Read BRIEF.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top 3 entries of AGENT_LOG.md.
-Continue on feat/m0-eval-01-holdout-harness (after KAGGLE_API_TOKEN or ~/.kaggle/access_token is configured):
-- Push and run sanity3 via `python -m sandhi push-eval-nb` (internet OFF, NvidiaL4, private), monitor via Kaggle MCP, verify 0 harness/tool errors.
-- Then push and run Holdout-40 (2 draws) for gemma4_31b_flagship and gemma4_e4b_edge (M0-EVAL-02 / M0-EVAL-03), record results in spec/evals.md, run spec-verifier, and stop before Kaggle LB submission.
+Read BRIEF.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top entry of AGENT_LOG.md.
+Continue on feat/m0-eval-01-holdout-harness:
+- Check Kaggle MCP status & outputs for pushkarkumar0997/sandhi-holdout40-e4b (v2) and pushkarkumar0997/sandhi-holdout40-31b (v2).
+- Download eval_summary.json, eval_results.csv, and trace_diagnostics.json once COMPLETE; log full 2-draw Holdout-40 baselines in spec/evals.md.
+- Run independent spec-verifier before ticking M0-EVAL-01..M0-EVAL-03 in spec/tasks.md, update AGENT_LOG.md + BRIEF.md, verify quota/teardown, and STOP before submitting to Kaggle LB (M0-SUB-01).
 ```
 
 ---
 
 ## Three things most likely to break
 
-1. **Kaggle MCP `save_notebook` bug (`Kaggle/kaggle-cli#1140`):** Silently drops all `*DataSources` (leaving `/kaggle/input` empty). Always push notebooks via `python -m sandhi push-eval-nb` (Kaggle REST `/api/v1/kernels/push`) and monitor/download outputs via Kaggle MCP.
-2. **Daily submission waste & silent crashes:** Never submit without `sandhi validate` + 2-draw Holdout-40 delta >= +2 tasks; always use `{hints?}`, `submit_patch` only on final agent, scratch files in `/tmp/`.
-3. **Plain subprocess sandbox false-negatives & E4B traps:** Plain `sandbox='subprocess'` grades only 52/129 gold patches — keep our scorer-like `cp313` wheel setup; keep E4B `thinking_budget` <= 768 and `include_thoughts: true`.
+1. **Kaggle MCP `save_notebook` bug (`Kaggle/kaggle-cli#1140`):** Silently drops all `*DataSources`. Always push notebooks via `python -m sandhi push-eval-nb` (uses `~/.kaggle/access_token` in memory — never print/log it) and monitor/download via Kaggle MCP.
+2. **ADK skill frontmatter & submission hygiene:** Skill `name` must be lowercase kebab-case matching its folder (`sandhi-core`); always `{hints?}`, `submit_patch` only on final agent, scratch files in `/tmp/`. Always run `sandhi validate`.
+3. **Daily LB waste & E4B edit failures:** Never submit without 2-draw Holdout-40 evidence & human approval; keep scorer-like `cp313` sandbox; watch E4B `edit_error_rate` and 31B skill utilization for M1/M2 ablations.
 
 ---
 
@@ -55,6 +59,6 @@ Continue on feat/m0-eval-01-holdout-harness (after KAGGLE_API_TOKEN or ~/.kaggle
 
 ## Standing rules
 
-- Cost ceiling: \$0 extra spend (use included Kaggle 4×L4 quota, Student Pack Codespaces, GitHub Actions CI).
-- Local PC limit: 8 GB RAM / 2C-4T / no GPU — control plane, validator & unit tests only; all vLLM/SWE runs on Kaggle 4×L4.
-- Anti-metric (do not optimize): single-draw LB spikes (noise is ±3 tasks) · Real metric: 2-draw mean resolution rate on 40-task holdout + Private LB.
+- Cost ceiling: \$0 extra spend (included Kaggle 4×L4 quota, Student Pack Codespaces, GitHub Actions CI).
+- Local PC limit: 8 GB RAM / 2C-4T / no GPU — control plane, validator & unit tests only; all vLLM/SWE runs on Kaggle 4×L4 (`enableInternet=False`, private).
+- Anti-metric: single-draw LB spikes (noise ±3 tasks) · Real metric: 2-draw Holdout-40 mean + Private LB.
