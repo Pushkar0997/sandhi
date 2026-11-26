@@ -9,27 +9,27 @@
 
 ## Where things stand
 
-**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines (Deadline: 2026-12-02 23:59 UTC — 6 days left)
-**Exit criteria:** Offline validator + deterministic AST skills green; 40-task holdout harness verified on Kaggle 4×L4; 2-draw Holdout-40 baselines logged; first verified 31B submission queued after human approval.
-**Progress:** `M0-EVAL-01` proven live on Kaggle 4×L4 (`sanity3` v11/v12 passed); **both 2-draw Holdout-40 baselines (`M0-EVAL-02` & `M0-EVAL-03`) are currently `RUNNING` on Kaggle 4×L4** on branch `feat/m0-eval-01-holdout-harness`.
-**Last done:** Fixed Google ADK kebab-case skill naming (`sandhi-core`, digest `0657e72e2feb`), hardened `validator.py` & live ATIF trace parsing (`2d0b42a`, CI green), verified 31B `sanity3` v12 = **2/3 solved (66.7%, 0 edit errors, `proj_120_h=9.3h`)** and E4B `sanity3` v11 = `0/3` (`0` harness errors, `66.1s/task`, `proj_120_h=2.45h`), and launched both 2-draw Holdout-40 notebooks.
-**Next:** Collect finished `eval_summary.json`, `eval_results.csv`, `trace_diagnostics.json` from both Holdout-40 Kaggle runs, log verdicts in `spec/evals.md`, run independent `spec-verifier` before ticking `M0-EVAL-01`..`M0-EVAL-03`, and pause for human approval before Kaggle LB submission (`M0-SUB-01`).
+**Milestone:** M0 (Holdout-40 Baselines) + early M2-E4B-01 ablation (Deadline: 2026-12-02 23:59 UTC — 6 days left)
+**Exit criteria:** Offline validator + AST skills green; 2-draw Holdout-40 baselines logged for 31B & E4B; verified submission queued after human approval.
+**Progress:** `M0-EVAL-01` & `M0-EVAL-03` have full live 4×L4 evidence; **`M0-EVAL-02` (31B Holdout-40) and `M2-E4B-01` (E4B v2 SequentialAgent Holdout-40) are currently `RUNNING`** on branch `feat/m0-eval-01-holdout-harness`.
+**Last done:** E4B v1 Holdout-40 finished (`sandhi-holdout40-e4b` v2, `7a4fe54a041b`): **Draw 1 `6/40 (15.0%)`, Draw 2 `5/40 (12.5%)`, Mean `5.5±0.5/40 (13.75%)`, Pass@2 `8/40 (20.0%)`, `proj_120_h=2.98h`** (already beats Small Model LB #1 = `0.12`!). Forensic trace audit caught `51.97%` `edit_file` error rate & `71.2%` skipped `pytest`; built & sanity-verified 2-stage `SequentialAgent` **`gemma4_e4b_edge_v2`** (`459798db7d0c`, `1/3` on `sanity3` v13) and launched its 2-draw Holdout-40 run.
+**Next:** Pull finished outputs for `sandhi-holdout40-31b` v2 & `sandhi-holdout40-e4b-v2` v2, record in `spec/evals.md`, run independent `spec-verifier` before ticking `M0-EVAL-01`..`M0-EVAL-03`, and pause for human approval before Kaggle LB Submission #1 (`M0-SUB-01`).
 **Active remote resources:**
-- `pushkarkumar0997/sandhi-holdout40-e4b` v2 (`kernelId=147570365`, E4B `7a4fe54a041b`, `RUNNING`, ETA ~17:05 IST)
-- `pushkarkumar0997/sandhi-holdout40-31b` v2 (`kernelId=147570354`, 31B `0657e72e2feb`, `RUNNING`, ETA ~21:00 IST)
-- 0 Codespaces running; Kaggle GPU quota: `1.59h` used / `30h` weekly (`resets 2026-11-28 00:00 UTC`).
+- `pushkarkumar0997/sandhi-holdout40-31b` v2 (`147570354`, 31B `0657e72e2feb`, `RUNNING`, ~4.4h elapsed, ETA ~21:00 IST)
+- `pushkarkumar0997/sandhi-holdout40-e4b-v2` v2 (`147616373`, E4B v2 `459798db7d0c`, `RUNNING`, passed 3.5m boot, ETA ~23:00 IST)
+- 0 Codespaces running; Kaggle GPU quota: `14.64h` used / `30.0h` weekly (`resets 2026-11-28 00:00 UTC`).
 
 ---
 
 ## Prompt for the next session
 
-Copy into this chat (or a fresh session) once ready to resume:
+Copy into this chat (or a fresh session) once either Holdout-40 run completes:
 
 ```
 Read BRIEF.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top entry of AGENT_LOG.md.
 Continue on feat/m0-eval-01-holdout-harness:
-- Check Kaggle MCP status & outputs for pushkarkumar0997/sandhi-holdout40-e4b (v2) and pushkarkumar0997/sandhi-holdout40-31b (v2).
-- Download eval_summary.json, eval_results.csv, and trace_diagnostics.json once COMPLETE; log full 2-draw Holdout-40 baselines in spec/evals.md.
+- Check Kaggle MCP status & outputs for pushkarkumar0997/sandhi-holdout40-31b (v2) and pushkarkumar0997/sandhi-holdout40-e4b-v2 (v2).
+- Download eval_summary.json, eval_results.csv, and trace_diagnostics.json; log full 2-draw Holdout-40 results in spec/evals.md.
 - Run independent spec-verifier before ticking M0-EVAL-01..M0-EVAL-03 in spec/tasks.md, update AGENT_LOG.md + BRIEF.md, verify quota/teardown, and STOP before submitting to Kaggle LB (M0-SUB-01).
 ```
 
@@ -37,9 +37,9 @@ Continue on feat/m0-eval-01-holdout-harness:
 
 ## Three things most likely to break
 
-1. **Kaggle MCP `save_notebook` bug (`Kaggle/kaggle-cli#1140`):** Silently drops all `*DataSources`. Always push notebooks via `python -m sandhi push-eval-nb` (uses `~/.kaggle/access_token` in memory — never print/log it) and monitor/download via Kaggle MCP.
-2. **ADK skill frontmatter & submission hygiene:** Skill `name` must be lowercase kebab-case matching its folder (`sandhi-core`); always `{hints?}`, `submit_patch` only on final agent, scratch files in `/tmp/`. Always run `sandhi validate`.
-3. **Daily LB waste & E4B edit failures:** Never submit without 2-draw Holdout-40 evidence & human approval; keep scorer-like `cp313` sandbox; watch E4B `edit_error_rate` and 31B skill utilization for M1/M2 ablations.
+1. **Kaggle MCP `save_notebook` bug (`Kaggle/kaggle-cli#1140`):** Silently drops all `*DataSources`. Always push via `python -m sandhi push-eval-nb` (uses `~/.kaggle/access_token` in memory — never print/log it) and monitor/download via Kaggle MCP.
+2. **ADK validation rules:** Skill `name` must be lowercase kebab-case matching folder (`sandhi-core`); never use `..` in `!include`; always `{hints?}`, `submit_patch` only on final `SequentialAgent` step; scratch files in `/tmp/`. Always run `sandhi validate`.
+3. **Daily LB waste & E4B edit loops:** Never submit without 2-draw Holdout-40 evidence & human approval; keep scorer-like `cp313` sandbox; check `edit_error_rate` and `total_bytes` on every run.
 
 ---
 

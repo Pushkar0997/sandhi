@@ -6,6 +6,27 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, E4B Holdout-40 baseline complete & E4B v2 SequentialAgent launched)
+
+**Milestone:** M0 (Holdout-40 Baselines) + early M2-E4B-01 candidate (`gemma4_e4b_edge_v2`)
+**Mode:** E4B trace forensics + 2-stage `SequentialAgent` implementation & Holdout-40 launch
+**Tasks attempted:** M0-EVAL-03 (completed & logged), M2-E4B-01 (implemented, sanity-verified, Holdout-40 launched)
+**Landed:**
+- Collected completed 2-draw Holdout-40 baseline for `gemma4_e4b_edge` (`7a4fe54a041b`, `pushkarkumar0997/sandhi-holdout40-e4b` v2, `116.3m` wall time, `0/80` harness crashes):
+  - **Draw 1:** `6/40` (`15.0%`), **Draw 2:** `5/40` (`12.5%`), **Mean:** **`5.5 ± 0.5 / 40` (`13.75%`)** (beats Small Model LB #1 = `0.12` on both draws!), **Pass@2 union:** **`8/40` (`20.0%`)**; `mean_s = 81.9s` (`proj_120_h = 2.98h`), `empty_patches = 5/80 (6.25%)`, `timeouts = 1/80 (1.25%)`.
+  - Forensic analysis of all 80 ATIF traces + test logs revealed: `edit_error_rate = 51.97%` (`132/254`, with `119` `"old_string not found"` retry loops), `71.2%` of runs (`57/80`) skipped `pytest`, `26.8%` of `read_file` calls omitted line ranges (`41.1%` truncated), and `6` runs hit pytest exit code `2` (`IndentationError`/collection crash).
+- Built and validated **`submissions/gemma4_e4b_edge_v2/`** (commits `5cb2b57`, `4c57bea`; digest `459798db7d0c`, `0` validator errors/warnings): 2-stage `SequentialAgent` (`e4b_solver` without `submit_patch`, capped at <=22 calls → fresh-context `e4b_verifier_submitter` with `include_contents: none`, `thinking_budget: 1024`, `submit_patch` on final agent only, `max_tool_calls: 44`, `max_time_minutes: 7`).
+- Dry-ran `gemma4_e4b_edge_v2` on `sanity3` v13 (`16.0m`): **1/3 solved (`33.3%`, `rich_2725` solved)**, `0` harness errors, `0` empty patches, `0` timeouts, `proj_120_h = 5.81h`; trace inspection caught and fixed verifier budget exhaustion (`36` → `44`), full-dir `pytest tests/` calls, and duplicate post-OK `edit_file` calls before launching Holdout-40.
+- Launched **`pushkarkumar0997/sandhi-holdout40-e4b-v2` v2** (`kernelId=147616373`, digest `459798db7d0c`, 40 tasks × 2 draws, `enableInternet=False`, private) and confirmed it passed the 3.5m startup check (`RUNNING`).
+**Did not land:** Final results of `sandhi-holdout40-31b` v2 (still `RUNNING`, ~4.4h elapsed) and `sandhi-holdout40-e4b-v2` v2 (still `RUNNING`, ETA ~23:00 IST); independent `spec-verifier` audit deferred until 31B Holdout-40 completes so M0-EVAL-01..03 are verified together.
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running (`gh cs list` empty); Kaggle GPU quota `52709s` (`14.64h`) used / `108000s` (`30.0h`) weekly (resets `2026-11-28T00:00:00Z`), with **2 active 4×L4 sessions running** (`sandhi-holdout40-31b` v2 & `sandhi-holdout40-e4b-v2` v2, `86073s` reserved until completion).
+**Blockers:** None — awaiting completion of active 4×L4 Holdout-40 notebooks.
+**Noticed, did not fix:** `submissions/gemma4_e4b_edge_v2/` uses inline `instruction:`/`generate_content_config:` inside `sub_agents/*.yaml` (avoiding `!include ../` traversal); keep `gemma4_e4b_edge` v1 untouched as baseline until v2 proves `>= +2` tasks mean gain on Holdout-40.
+**Spec changes:** Updated `spec/evals.md` (recorded E4B v1 2-draw Holdout-40 baseline + E4B v2 sanity3 & launch) and `BRIEF.md`.
+**Next action:** Pull finished outputs for `sandhi-holdout40-31b` v2 (`M0-EVAL-02`) and `sandhi-holdout40-e4b-v2` v2 (`M2-E4B-01`), log metrics in `spec/evals.md`, run independent `spec-verifier` before ticking `M0-EVAL-01`..`M0-EVAL-03`, and present Holdout-40 evidence + `sandhi validate` output for human approval before Kaggle LB Submission #1 (`M0-SUB-01`).
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, live 4×L4 sanity3 pass & Holdout-40 launch)
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines
