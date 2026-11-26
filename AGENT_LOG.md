@@ -6,6 +6,29 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, Holdout-40 31B & E4B v2 complete)
+
+**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines (+ M2-E4B-01 promoted!)
+**Mode:** Holdout-40 results collection, bundle packing, independent `spec-verifier` handoff
+**Tasks attempted:** M0-EVAL-01, M0-EVAL-02, M0-EVAL-03, M2-E4B-01 (results collected; awaiting verifier sign-off to tick checkboxes)
+**Landed:**
+- Collected completed 2-draw Holdout-40 baseline for **Track 1 31B Flagship** (`gemma4_31b_flagship`, digest `0657e72e2feb`, `pushkarkumar0997/sandhi-holdout40-31b` v2, `412.1m` wall time, `0/80` harness crashes):
+  - **Draw 1:** `19/40` (`47.5%`), **Draw 2:** `19/40` (`47.5%`), **Mean:** **`19.0 ± 0.0 / 40` (`47.5%`)**, **Pass@2 union:** **`21/40` (`52.5%`)** (`17` both / `2` d1 / `2` d2).
+  - Per-repo: `httpx 2/2 (100.0%)`, `requests 10/14 (71.4%)`, `rich 15/32 (46.9%)`, `fastapi 11/32 (34.4%)`.
+  - Telemetry: `edit_error_rate = 8.21%` (`16/195`), **`skill_calls = 0/80`**, `empty_patches = 10/80 (12.5%)`, `timeouts = 11/80 (13.75%, 8m cap)`, `mean_s = 303.3s` (`proj_120_h = 10.36h`).
+- Collected completed 2-draw Holdout-40 ablation for **Track 2 E4B v2** (`gemma4_e4b_edge_v2`, digest `459798db7d0c`, `pushkarkumar0997/sandhi-holdout40-e4b-v2` v2, `156.8m` wall time, `0/80` harness crashes):
+  - **Draw 1:** `9/40` (`22.5%`), **Draw 2:** `6/40` (`15.0%`), **Mean:** **`7.5 ± 1.5 / 40` (`18.75%`)** → **`+2.0` tasks mean (`+36.4%` relative over E4B v1 `13.75%` — CLEARED PROMOTION BAR!)**, **Pass@2 union:** **`10/40` (`25.0%`)**.
+  - Per-repo: `requests 9/14 (64.3%)`, `rich 4/32 (12.5%)`, `fastapi 2/32 (6.3%)`, `httpx 0/2`; **`timeouts = 0/80`**, `empty_patches = 6/80 (7.5%)`, `mean_s = 111.8s` (`proj_120_h = 3.98h`), `edit_error_rate = 50.96%` (`133/261`).
+- Validated & packed both LB-ready bundles into gitignored `dist/` (`sandhi_31b_v0_0657e72e2feb.zip` and `sandhi_e4b_v2_459798db7d0c.zip`), updated `spec/evals.md` and `BRIEF.md`, and dispatched independent `spec-verifier`.
+**Did not land:** Kaggle LB Submission #1 (`M0-SUB-01`) — intentionally paused at human approval gate (team renamed to `Vimarhsa`; ready to upload immediately on go-ahead before `2026-11-27 00:00 UTC`).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running (`gh cs list` empty); **0 active Kaggle GPU sessions running** (`time_reserved = 0s`); Kaggle GPU quota `88977s` (`24.72h`) used / `108000s` (`30.0h`) weekly — **`5.28h` remaining** before `2026-11-28T00:00:00Z` full 30h reset.
+**Blockers:** None — awaiting human choice & go-ahead for Daily Submission #1 (Nov 26 UTC) before `05:30 AM IST`.
+**Noticed, did not fix:** 31B used `0` `sandhi-core` skill calls across all 80 runs and suffered `13.75%` timeouts + `12.5%` empty patches (prime targets for M1 ablations right after the Nov 28 quota reset, or a quick 1-draw M1 probe with our remaining 5.28h!); E4B v2 still has `50.96%` `edit_error_rate` despite jumping `+36.4%` in solve rate (prime target alongside `ParallelAgent` Best-of-2 in `M2-E4B-02` after reset).
+**Spec changes:** Updated `spec/evals.md` (full Holdout-40 verdicts for `M0-EVAL-01..03` & `M2-E4B-01`) and `BRIEF.md`.
+**Next action:** Complete independent `spec-verifier` audit to tick `M0-EVAL-01`..`M0-EVAL-03` (and `M2-E4B-01`), then on Pushkar's explicit approval submit Daily Submission #1 to Kaggle LB (`M0-SUB-01`, `0s` GPU quota!).
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, E4B Holdout-40 baseline complete & E4B v2 SequentialAgent launched)
 
 **Milestone:** M0 (Holdout-40 Baselines) + early M2-E4B-01 candidate (`gemma4_e4b_edge_v2`)
