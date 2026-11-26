@@ -1,13 +1,29 @@
 """Fast (<2s) unit tests enforcing Sandhi CONTRACT.md invariants and eval IDs."""
 from __future__ import annotations
 
+import ast
+import base64
 import json
 import shutil
 import subprocess
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 
+import pytest
+
+from sandhi.holdout import (
+    HOLDOUT_40_REPO_COUNTS,
+    HOLDOUT_40_TASK_IDS,
+    SANITY_3_TASK_IDS,
+    _resolve_kaggle_auth_header,
+    build_kaggle_eval_notebook,
+    build_kaggle_rest_push_payload,
+    build_kaggle_save_payload,
+    push_kaggle_eval_notebook,
+    task_id_to_repo,
+)
 from sandhi.validator import pack_submission, validate_submission_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -239,3 +255,175 @@ def test_N03_validator_rejects_unlisted_model_and_traversal(tmp_path: Path) -> N
     r_trav = validate_submission_dir(bad_trav)
     assert not r_trav.ok
     assert any("traversal" in e.message.lower() for e in r_trav.errors)
+
+
+def test_G03_holdout_split_and_notebook_builder(tmp_path: Path) -> None:
+    """G-03: stratified Holdout-40 split, syntactically valid notebook, digest parity, internet OFF."""
+    assert len(SANITY_3_TASK_IDS) == 3
+    assert len(set(task_id_to_repo(t) for t in SANITY_3_TASK_IDS)) == 3
+    assert len(HOLDOUT_40_TASK_IDS) == 40
+    assert len(set(HOLDOUT_40_TASK_IDS)) == 40
+    assert HOLDOUT_40_TASK_IDS[:3] == SANITY_3_TASK_IDS
+    repo_counts = Counter(task_id_to_repo(t) for t in HOLDOUT_40_TASK_IDS)
+    assert dict(repo_counts) == HOLDOUT_40_REPO_COUNTS
+
+    nb, embedded = build_kaggle_eval_notebook(
+        [FLAGSHIP_DIR, EDGE_DIR],
+        mode="holdout40",
+        draws=2,
+    )
+    assert len(embedded) == 2
+    assert [p.model for p in embedded] == [
+        "gemma-4-31b-it-qat-w4a16-ct",
+        "gemma-4-e4b-it-qat-w4a16-ct",
+    ]
+    # Every code cell must parse cleanly as valid Python 3.13 syntax.
+    code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert len(code_cells) == 5
+    for cell in code_cells:
+        ast.parse(cell["source"])
+
+    # Execute Cell 3 (bundle spec + _bundle_digest) and verify byte-exact reconstruction & validation.
+    ns: dict = {"Path": Path}
+    exec(compile(code_cells[2]["source"], "cell_3", "exec"), ns)
+    spec = ns["EVAL_SPEC"]
+    assert spec["mode"] == "holdout40"
+    assert spec["draws"] == 2
+    assert len(spec["task_ids"]) == 40
+    for prof in spec["profiles"]:
+        staged = tmp_path / "staged" / prof["name"]
+        for rel, txt in prof.get("files_utf8", {}).items():
+            dst = staged / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(txt.encode("utf-8"))
+        for rel, b64 in prof.get("files_b64", {}).items():
+            dst = staged / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(base64.b64decode(b64))
+        assert ns["_bundle_digest"](staged) == prof["bundle_digest"]
+        rep = validate_submission_dir(staged)
+        assert rep.ok, rep.errors
+        assert rep.bundle_digest == prof["bundle_digest"]
+
+    # Kaggle MCP save payload must strictly enforce GPU L4x4, internet OFF, private notebook.
+    payload = build_kaggle_save_payload(
+        nb,
+        embedded,
+        slug="pushkarkumar0997/sandhi-holdout-eval",
+        title="Sandhi Holdout-40 Eval",
+    )
+    assert payload["enableInternet"] is False
+    assert payload["enableGpu"] is True
+    assert payload["isPrivate"] is True
+    assert payload["machineShape"] == "NvidiaL4"
+    assert len(payload["modelDataSources"]) == 2
+    assert "gemma-4-developer-agent" in payload["competitionDataSources"]
+
+
+def test_N04_notebook_builder_rejects_invalid_bundle(tmp_path: Path) -> None:
+    """N-04: notebook builder refuses to embed a bundle violating INV-1 or INV-2."""
+    bad_hints = _copy_profile(EDGE_DIR, tmp_path / "bad_hints_nb")
+    prompt = bad_hints / "prompts" / "system.md"
+    prompt.write_text(prompt.read_text(encoding="utf-8").replace("{hints?}", "{hints}"), encoding="utf-8")
+    with pytest.raises(ValueError, match="failed validation"):
+        build_kaggle_eval_notebook([bad_hints], mode="sanity3", draws=1)
+
+    bad_model = _copy_profile(EDGE_DIR, tmp_path / "bad_model_nb")
+    (bad_model / "agent.yaml").write_text(
+        "name: bad\nmodel: gemma-4-27b-it\ninstruction: !include prompts/system.md\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="failed validation"):
+        build_kaggle_eval_notebook([bad_model], mode="sanity3", draws=1)
+
+
+def test_G04_kaggle_rest_push_payload_and_dry_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """G-04: REST push builder attaches all 6 sources, enforces internet OFF + private, and works via mocked POST."""
+    dry = push_kaggle_eval_notebook(
+        [FLAGSHIP_DIR, EDGE_DIR],
+        slug="pushkarkumar0997/sandhi-sanity3-eval",
+        title="Sandhi Sanity3 Eval",
+        mode="sanity3",
+        draws=1,
+        dry_run=True,
+    )
+    assert dry["dry_run"] is True
+    assert dry["enable_internet"] is False
+    assert dry["enable_gpu"] is True
+    assert dry["is_private"] is True
+    assert dry["machine_shape"] == "NvidiaL4"
+    assert dry["competition_data_sources"] == ["gemma-4-developer-agent"]
+    assert len(dry["dataset_data_sources"]) == 3
+    assert len(dry["model_data_sources"]) == 2
+
+    captured: dict = {}
+
+    class _FakeResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self) -> bytes:
+            return json.dumps(
+                {
+                    "ref": "/code/pushkarkumar0997/sandhi-sanity3-eval",
+                    "versionNumber": 9,
+                    "invalidCompetitionSources": [],
+                    "invalidDatasetSources": [],
+                    "invalidModelSources": [],
+                }
+            ).encode("utf-8")
+
+    def _fake_urlopen(req, timeout=60):
+        captured["url"] = req.full_url
+        captured["auth"] = req.get_header("Authorization")
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _FakeResp()
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "TEST_FAKE_TOKEN_VALUE")
+    res = push_kaggle_eval_notebook(
+        [FLAGSHIP_DIR, EDGE_DIR],
+        slug="pushkarkumar0997/sandhi-sanity3-eval",
+        title="Sandhi Sanity3 Eval",
+        mode="sanity3",
+        draws=1,
+        dry_run=False,
+        urlopen_fn=_fake_urlopen,
+    )
+    assert res["versionNumber"] == 9
+    assert captured["url"] == "https://www.kaggle.com/api/v1/kernels/push"
+    assert captured["auth"] == "Bearer TEST_FAKE_TOKEN_VALUE"
+    assert captured["body"]["enableInternet"] is False
+    assert captured["body"]["isPrivate"] is True
+    assert captured["body"]["competitionDataSources"] == ["gemma-4-developer-agent"]
+    assert len(captured["body"]["datasetDataSources"]) == 3
+    assert len(captured["body"]["modelDataSources"]) == 2
+
+
+def test_N05_kaggle_rest_push_rejects_missing_creds_and_invalid_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """N-05: REST push fails cleanly without creds and rejects invalid Kaggle data sources."""
+    with pytest.raises(RuntimeError, match="credentials not found"):
+        _resolve_kaggle_auth_header(environ={}, home_dir=tmp_path)
+
+    class _BadSourceResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self) -> bytes:
+            return json.dumps({"invalidDatasetSources": ["bad/slug"]}).encode("utf-8")
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "TEST_FAKE_TOKEN_VALUE")
+    with pytest.raises(RuntimeError, match="invalidDatasetSources"):
+        push_kaggle_eval_notebook(
+            [EDGE_DIR],
+            slug="pushkarkumar0997/sandhi-sanity3-eval",
+            title="Sandhi Sanity3 Eval",
+            mode="sanity3",
+            draws=1,
+            urlopen_fn=lambda req, timeout=60: _BadSourceResp(),
+        )

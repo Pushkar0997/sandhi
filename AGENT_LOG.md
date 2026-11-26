@@ -6,6 +6,27 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`)
+
+**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines
+**Mode:** implementation + live Kaggle MCP verification (`M0-EVAL-01`)
+**Tasks attempted:** M0-EVAL-01 (and preparation for M0-EVAL-02 / M0-EVAL-03)
+**Landed:**
+- Verified live competition state via Kaggle MCP (`gemma-4-developer-agent` ID `149921`, entered, 6,790 teams, deadline `2026-12-02T23:59:00Z`, Main Public LB #1 = `0.24` 18-way tie, Small Model LB #1 = `0.12` 2-way tie), GitHub repo (`Pushkar0997/sandhi`, private, 0 Codespaces), and `0s` GPU quota used (`30h` remaining before `2026-11-28T00:00:00Z` reset).
+- Discovered two critical empirical facts before spending any GPU quota:
+  1. Of the 129 public tasks, exactly **114** are doubly-verified sound (empty fails + gold passes in both Docker and Kaggle scorer-like sandbox: `62 fastapi`, `44 rich`, `7 requests`, `1 httpx` — making the earlier `10 httpx` note in `spec/evals.md` impossible). Moreover, plain `sandbox='subprocess'` grades only 52/129 gold patches unless configured with a scorer-like Python 3.13 venv + competition/local-eval wheels + shims (127/129 gold pass, 114/114 sound pass).
+  2. Hosted Kaggle MCP `save_notebook` has an open upstream bug (`Kaggle/kaggle-cli#1140`): it silently drops `competitionDataSources`, `datasetDataSources`, `kernelDataSources`, and `modelDataSources` (confirmed via 0-GPU CPU probes on `pushkarkumar0997/sandhi-sanity3-eval` showing `/kaggle/input` empty). The official REST endpoint `POST https://www.kaggle.com/api/v1/kernels/push` attaches all sources cleanly using `KAGGLE_API_TOKEN` or `~/.kaggle/kaggle.json`.
+- Implemented `src/sandhi/holdout.py` + `sandhi build-eval-nb` & `sandhi push-eval-nb` in `src/sandhi/cli.py`: canonical 3-task sanity split (`fastapi_11194`, `rich_2725`, `httpx_3672`), canonical stratified Holdout-40 split (`16 fastapi + 16 rich + 7 requests + 1 httpx`, interleaved), pre-embed `sandhi validate` gate, scorer-like Python 3.13 sandbox setup, model-grouped `VllmServer` (`tp=4`) loop with crash-safe incremental CSV/JSON/trace diagnostics in `/kaggle/working/` (keeping venv/raw files in `/tmp/` to avoid Kaggle's 500-file output limit), and stdlib REST push workaround (`enableInternet=False`, `isPrivate=True`, `machineShape=NvidiaL4`).
+- Generated validated `notebooks/sandhi_sanity3_eval.ipynb` and `notebooks/sandhi_holdout40_eval.ipynb`, added unit tests `G-03`, `G-04`, `N-04`, `N-05` (`15/15` pytest passed, `spec_lint.py --strict` 0 errors/0 warnings), and QuickSaved full `sandhi_sanity3_eval.ipynb` (v9, `kernel_id=147552516`, `NvidiaL4`, Internet OFF, Private) on Kaggle.
+**Did not land:** Live 4×L4 execution of `sanity3` and `Holdout-40` (`M0-EVAL-02` / `M0-EVAL-03`) — blocked cleanly on `Kaggle/kaggle-cli#1140` because no local `KAGGLE_API_TOKEN` / `~/.kaggle/kaggle.json` exists yet for `POST /api/v1/kernels/push`.
+**Compute / remote resources:** Local PC lightweight only (`pytest` 2.48s, `spec_lint` <1s, editable install of `sandhi`); 0 Codespaces created/running (`gh cs list` empty); Kaggle CPU probes only (`0s` GPU quota used, `108000s` = 30h GPU / `72000s` = 20h TPU remaining; no running Kaggle sessions).
+**Blockers:** Upstream Kaggle MCP bug `Kaggle/kaggle-cli#1140` drops all `*DataSources` on `save_notebook`. Unblock in 1 step: configure standard `KAGGLE_API_TOKEN` (or `~/.kaggle/access_token` / `~/.kaggle/kaggle.json`) and run `python -m sandhi push-eval-nb --slug pushkarkumar0997/sandhi-sanity3-eval --title "Sandhi Sanity3 Eval" --mode sanity3 --draws 1 --profiles submissions/gemma4_31b_flagship submissions/gemma4_e4b_edge` (then monitor/download outputs via Kaggle MCP).
+**Noticed, did not fix:** `submissions/gemma4_31b_flagship/` keeps `sandhi_core` skills enabled (`locate.py`, `verify_delta.py`), which still needs live trace inspection in `sanity3` and A/B ablation vs flat 6-tool in `M1-ABL-01`; `build_kaggle_eval_notebook` currently reads `adapters` from the first profile per model (fine now since 0 adapters exist; merge adapters across profiles if comparing base vs LoRA in M1/M2).
+**Spec changes:** Updated `spec/evals.md` (corrected Holdout-40 stratification to `16 fastapi + 16 rich + 7 requests + 1 httpx` from the 114 doubly-verified sound pool; added `G-03`, `G-04`, `N-04`, `N-05` and recorded verdict) and `spec/architecture.md` (added `holdout.py`, `notebooks/`, updated capability & claims registers).
+**Next action:** Set `KAGGLE_API_TOKEN` (or `~/.kaggle/access_token`), run `sandhi push-eval-nb` for `sanity3` (~20 min on 4×L4), confirm 0 harness/tool errors via Kaggle MCP, then launch 2-draw `holdout40` (`M0-EVAL-02` / `M0-EVAL-03`) before asking human approval for Daily Submission #1 (`M0-SUB-01`).
+
+---
+
 ## 2026-11-26 — Gemini 4 Neon / Antigravity — M0
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines

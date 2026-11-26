@@ -11,10 +11,10 @@
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines (Deadline: 2026-12-02 23:59 UTC — 6 days left)
 **Exit criteria:** Offline validator + deterministic AST skills green; 40-task holdout harness running on Kaggle 4×L4; first verified 31B and E4B submissions queued cleanly.
-**Progress:** 3 of 7 M0 tasks landed (scaffold, intel dossier, offline validator + initial 31B/E4B profiles).
-**Last done:** M0-CORE-01 / M0-VAL-01 / M0-SKL-01 — Repo bootstrap, offline Kaggle submission validator, and `sandhi_core` AST/verifier skill scripts.
-**Next:** M0-EVAL-01 — Push Kaggle 4×L4 offline 40-task holdout evaluation notebook via Kaggle MCP and measure baseline mean across 2 draws before burning Daily Submission #1.
-**Active remote resources:** none (0 Codespaces running; Kaggle GPU quota 30h GPU / 20h TPU remaining, resets 2026-11-28 00:00 UTC → 30 real 4×L4 hours total across sprint).
+**Progress:** 3 of 7 M0 tasks landed + `M0-EVAL-01` evaluator/notebook/REST-pusher built & tested (`15/15` unit tests, `spec_lint --strict` clean) on branch `feat/m0-eval-01-holdout-harness`.
+**Last done:** `M0-EVAL-01` (code & notebooks ready) — Built deterministic Holdout-40 (`16 fastapi + 16 rich + 7 requests + 1 httpx` doubly-verified sound tasks), scorer-like Python 3.13 sandbox notebook generator (`sandhi build-eval-nb`), and Kaggle REST push workaround (`sandhi push-eval-nb`) for upstream Kaggle MCP bug `Kaggle/kaggle-cli#1140`.
+**Next:** Unblock live 4×L4 push by setting `KAGGLE_API_TOKEN` (or `~/.kaggle/access_token`), run `sandhi push-eval-nb` for `sanity3` (~20m), then run 2-draw Holdout-40 (`M0-EVAL-02`/`M0-EVAL-03`) before requesting approval for Daily Submission #1.
+**Active remote resources:** none (0 Codespaces running; `0s` Kaggle GPU spent — 30h GPU / 20h TPU remaining, resets 2026-11-28 00:00 UTC; private draft `pushkarkumar0997/sandhi-sanity3-eval` v9 QuickSaved cleanly).
 
 ---
 
@@ -23,21 +23,19 @@
 Copy into any coding agent in a dedicated project window (`D:\coding_work\Artificial_Intelligence\sandhi`):
 
 ```
-Read AGENTS.md, CONTRACT.md, docs/COMPETITION_INTEL.md, spec/plan.md, spec/tasks.md, and top 3 entries of AGENT_LOG.md.
-Execute M0-EVAL-01 autonomously on a feature branch:
-- Respect AGENTS.md local 8 GB RAM caps (never run vLLM, Docker, or full SWE evals locally; use Kaggle 4xL4 via Kaggle MCP).
-- Build and run the 40-task offline holdout evaluation notebook comparing our 31B flagship vs E4B edge profiles.
-- Validate all submission bundles with `python -m sandhi validate` before packing.
-- One atomic commit per task; run independent spec-verifier; update AGENT_LOG.md and BRIEF.md; stop before submitting to Kaggle LB.
+Read BRIEF.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top 3 entries of AGENT_LOG.md.
+Continue on feat/m0-eval-01-holdout-harness (after KAGGLE_API_TOKEN or ~/.kaggle/access_token is configured):
+- Push and run sanity3 via `python -m sandhi push-eval-nb` (internet OFF, NvidiaL4, private), monitor via Kaggle MCP, verify 0 harness/tool errors.
+- Then push and run Holdout-40 (2 draws) for gemma4_31b_flagship and gemma4_e4b_edge (M0-EVAL-02 / M0-EVAL-03), record results in spec/evals.md, run spec-verifier, and stop before Kaggle LB submission.
 ```
 
 ---
 
 ## Three things most likely to break
 
-1. **Daily submission waste (1/day limit + 20–24h queue):** Never submit without `sandhi validate` + a 2-draw 40-task holdout delta of at least +2 tasks (noise SD is ~1.5 tasks).
-2. **Silent `0.00` or schema crashes:** Bare `{hints}` instead of `{hints?}` throws `KeyError` on hintless tasks; `submit_patch` on an early `SequentialAgent` step terminates later steps; scratch files in `/workspace` pollute `git diff`.
-3. **E4B over-thinking & tool-wrapper regressions:** `thinking_budget=4096` hurts E4B by -37.5% and custom wrapped tool schemas spike JSON errors; always ablate skills vs flat 6-tool surface on 4×L4 holdout.
+1. **Kaggle MCP `save_notebook` bug (`Kaggle/kaggle-cli#1140`):** Silently drops all `*DataSources` (leaving `/kaggle/input` empty). Always push notebooks via `python -m sandhi push-eval-nb` (Kaggle REST `/api/v1/kernels/push`) and monitor/download outputs via Kaggle MCP.
+2. **Daily submission waste & silent crashes:** Never submit without `sandhi validate` + 2-draw Holdout-40 delta >= +2 tasks; always use `{hints?}`, `submit_patch` only on final agent, scratch files in `/tmp/`.
+3. **Plain subprocess sandbox false-negatives & E4B traps:** Plain `sandbox='subprocess'` grades only 52/129 gold patches — keep our scorer-like `cp313` wheel setup; keep E4B `thinking_budget` <= 768 and `include_thoughts: true`.
 
 ---
 

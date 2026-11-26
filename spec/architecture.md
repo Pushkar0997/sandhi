@@ -16,7 +16,9 @@
 sandhi/
 ├── src/sandhi/                 ← Reusable product CLI & offline submission validator (Apache 2.0)
 │   ├── validator.py            ← Enforces all Kaggle harness constraints before upload
-│   └── cli.py                  ← `sandhi validate` and `sandhi pack` entrypoints
+│   ├── holdout.py              ← Deterministic Holdout-40 split, zero-internet 4×L4 notebook builder & Kaggle REST pusher
+│   └── cli.py                  ← `sandhi validate`, `sandhi pack`, `sandhi build-eval-nb`, and `sandhi push-eval-nb` entrypoints
+├── notebooks/                  ← Generated zero-internet Kaggle 4×L4 offline evaluation notebooks (no data)
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
 │   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main): 31B model + sandhi_core stdlib skills
 │   └── gemma4_e4b_edge/        ← Track 2 ($10k Bonus): E4B model with calibrated low-think config
@@ -44,7 +46,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Deterministic submission zip packaging + SHA-256 digest (`sandhi pack`) | supported | M0 — reproducible submissions & variance tracking |
 | Stdlib AST symbol/caller/test locator (`locate.py`, handles `async def`) | supported | M0/M1 — fast localization without graph-tool failures |
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
-| Kaggle 4×L4 Holdout-40 automated evaluation notebook | in progress (M0) | M0/M1 — statistical A/B ablation before LB submits |
+| Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported | M0/M1 — statistical A/B ablation before LB submits |
 | Multi-candidate `ParallelAgent` / `SequentialAgent` solver+selector (E4B & 31B) | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |
@@ -75,6 +77,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Offline validator enforces single-model, extensions, size, `!include`, `{hints?}`, and token ceilings | honored | `tests/test_validator_and_skills.py::test_INV1_validator_rules` & `test_INV2_prompt_and_termination_hygiene` |
 | `locate.py` resolves `def`, `async def`, classes, callers, and candidate tests using Python stdlib only | honored | `tests/test_validator_and_skills.py::test_INV3_locate_handles_async_and_stdlib` |
 | `verify_delta.py` detects syntax errors, protected-file edits, and untracked workspace clutter | honored | `tests/test_validator_and_skills.py::test_G01_verify_delta_hygiene` |
+| Holdout-40 notebook generator validates embedded bundles, enforces internet OFF + private notebook, and stratifies 40 doubly-verified sound tasks | honored | `tests/test_validator_and_skills.py::test_G03_holdout_split_and_notebook_builder`, `test_G04_kaggle_rest_push_payload_and_dry_run`, `test_N04_notebook_builder_rejects_invalid_bundle`, `test_N05_kaggle_rest_push_rejects_missing_creds_and_invalid_sources` |
 | Dual-track profiles (31B Flagship + E4B Edge) beat Public LB #1 (`0.24` / `0.12`) | conceptual | Pending M1/M2 Kaggle 4×L4 Holdout-40 and LB verification |
 | Local Ollama/vLLM runtime CLI (`sandhi run`) works on arbitrary developer repos | conceptual | Deferred to M3 (post-competition productization) |
 
