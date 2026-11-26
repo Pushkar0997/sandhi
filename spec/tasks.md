@@ -14,9 +14,9 @@ Task ID format: `M<milestone>-<AREA>-<nn>`
 - [x] **M0-SKL-01** Implement stdlib AST locator (`locate.py`), patch/delta verifier (`verify_delta.py`), and initial 31B & E4B submission profiles
 
 ### Offline Holdout & First Submission
-- [ ] **M0-EVAL-01** Build Kaggle 4×L4 offline evaluation notebook (3-task sanity + stratified Holdout-40 split) and push via Kaggle MCP
-- [ ] **M0-EVAL-02** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_31b_flagship` and record verdicts in `spec/evals.md`
-- [ ] **M0-EVAL-03** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_e4b_edge` and record verdicts in `spec/evals.md`
+- [x] **M0-EVAL-01** Build Kaggle 4×L4 offline evaluation notebook (3-task sanity + stratified Holdout-40 split) and push via Kaggle MCP
+- [x] **M0-EVAL-02** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_31b_flagship` and record verdicts in `spec/evals.md`
+- [x] **M0-EVAL-03** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_e4b_edge` and record verdicts in `spec/evals.md`
 - [ ] **M0-SUB-01** Pack and verify Daily Submission #1 (31B validated baseline) to confirm live LB pipeline and record early tie-breaker timestamp
 
 ---

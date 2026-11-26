@@ -21,7 +21,8 @@ sandhi/
 ├── notebooks/                  ← Generated zero-internet Kaggle 4×L4 offline evaluation notebooks (no data)
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
 │   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main): 31B model + sandhi-core stdlib skills
-│   └── gemma4_e4b_edge/        ← Track 2 ($10k Bonus): E4B model with calibrated low-think config
+│   ├── gemma4_e4b_edge/        ← Track 2 ($10k Bonus) v1 baseline: E4B calibrated low-think
+│   └── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver→verifier
 ├── docs/                       ← Competition intelligence & official HARNESS_REFERENCE.md
 ├── spec/                       ← Spec-driven development v3 truth documents
 ├── scripts/                    ← Portable enforcement (`spec_lint.py`, `spec-gate.sh`, `protect-contract.sh`)
@@ -46,8 +47,9 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Deterministic submission zip packaging + SHA-256 digest (`sandhi pack`) | supported | M0 — reproducible submissions & variance tracking |
 | Stdlib AST symbol/caller/test locator (`locate.py`, handles `async def`) | supported | M0/M1 — fast localization without graph-tool failures |
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
-| Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported (proven live on 4×L4 `sanity3` v11/v12; Holdout-40 v2 running) | M0/M1 — statistical A/B ablation before LB submits |
-| Multi-candidate `ParallelAgent` / `SequentialAgent` solver+selector (E4B & 31B) | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
+| Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported (verified across 249 live 4×L4 runs with 0 harness crashes) | M0/M1 — statistical A/B ablation before LB submits |
+| 2-stage `SequentialAgent` solver→verifier (`gemma4_e4b_edge_v2`) | supported (promoted +2.0 tasks mean on Holdout-40) | M2 — Track 2 Small Model uplift |
+| Multi-candidate `ParallelAgent` Best-of-N synthesis + selector | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |
 

@@ -36,7 +36,7 @@ ALLOWED_EXTENSIONS = frozenset(
 PROVIDER_PREFIXES = ("openai/", "google/", "hosted_vllm/", "custom/")
 BARE_HINTS_RE = re.compile(r"\{hints\}")
 ADK_SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---(?:\s*\n|$)", re.S)
+FRONTMATTER_RE = re.compile(r"^---[ \t]*\r?\n(.*?)\r?\n---(?:[ \t]*\r?\n|$)", re.S)
 
 
 @dataclass(frozen=True)
