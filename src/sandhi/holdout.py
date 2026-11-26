@@ -610,6 +610,18 @@ from swegemma.sandbox.subprocess import SubprocessManager
 litellm.drop_params = True
 logging.getLogger().setLevel(logging.ERROR)
 
+# Match official Stage 1 LiteLLM reasoning patch if exposed by installed wheels.
+for _mod_name in ("adk_submission", "adk_submission.litellm_patch", "swegemma.harness.agent_runner"):
+    try:
+        _mod = importlib.import_module(_mod_name)
+        _patch_fn = getattr(_mod, "install_litellm_reasoning_patch", None)
+        if callable(_patch_fn):
+            _patch_fn()
+            print(f"[PARITY] Installed LiteLLM reasoning patch from {_mod_name}", flush=True)
+            break
+    except Exception:
+        pass
+
 MODEL_VLLM_EXTRA_ARGS = {
     "gemma-4-12b-it-qat-w4a16-ct": (
         "--hf-overrides",
@@ -711,22 +723,49 @@ def _inspect_trace(trace_path: Path) -> dict:
         return info
     tc = Counter()
     steps = raw.get("steps") or raw.get("events") or []
+
+    # Collect observations across ALL steps (supports same-step and next-step ATIF layouts).
+    obs_by_id: dict[str, dict] = {}
+    for st in steps:
+        if not isinstance(st, dict):
+            continue
+        obs_list = (st.get("observation") or {}).get("results") or []
+        for o in obs_list:
+            if isinstance(o, dict) and o.get("source_call_id"):
+                obs_by_id[str(o["source_call_id"])] = o
+
+    def _obs_is_error(obs_obj) -> bool:
+        if obs_obj is None:
+            return False
+        payload = obs_obj.get("content", obs_obj) if isinstance(obs_obj, dict) else obs_obj
+        if isinstance(payload, str):
+            try:
+                parsed = json.loads(payload)
+            except Exception:
+                parsed = None
+            if isinstance(parsed, dict):
+                return parsed.get("status") == "error" or "error_type" in parsed
+            return (
+                '"status": "error"' in payload
+                or '"status":"error"' in payload
+                or '"error_type"' in payload
+            )
+        if isinstance(payload, dict):
+            return payload.get("status") == "error" or "error_type" in payload
+        return False
+
     for st in steps:
         if not isinstance(st, dict):
             continue
         calls = st.get("tool_calls") or []
-        obs_list = (st.get("observation") or {}).get("results") or []
-        obs_by_id = {
-            o.get("source_call_id"): o for o in obs_list if isinstance(o, dict) and o.get("source_call_id")
-        }
         for call in calls:
             if not isinstance(call, dict):
                 continue
             fn = str(call.get("function_name") or call.get("name") or "unknown")
             tc[fn] += 1
-            obs = obs_by_id.get(call.get("tool_call_id") or call.get("id"))
-            obs_txt = json.dumps(obs) if obs is not None else ""
-            is_err = '"status": "error"' in obs_txt or '"status":"error"' in obs_txt or '"error_type"' in obs_txt
+            call_id = call.get("tool_call_id") or call.get("id")
+            obs = obs_by_id.get(str(call_id)) if call_id is not None else None
+            is_err = _obs_is_error(obs)
             if is_err:
                 info["tool_errors"] += 1
             if fn == "edit_file":
@@ -874,6 +913,14 @@ RAW_EVAL_ROOT = RUNTIME_DIR / "eval_raw"
 shutil.rmtree(RAW_EVAL_ROOT, ignore_errors=True)
 RAW_EVAL_ROOT.mkdir(parents=True, exist_ok=True)
 
+# Fail fast if a 31B profile is scheduled on a wrong GPU shape (e.g. 1xT4/1xL4 instead of 4xL4).
+if any("31b" in m for m in model_order):
+    _tot_vram = sum(torch.cuda.get_device_properties(i).total_memory / (1024 ** 3) for i in range(GPU_COUNT))
+    assert GPU_COUNT >= 4 or _tot_vram >= 80.0, (
+        f"31B evaluation requires 4xL4 (>=80 GiB VRAM), detected {GPU_COUNT} GPU(s) ({_tot_vram:.1f} GiB). "
+        "Aborting fast to protect quota."
+    )
+
 tp_size = 4 if GPU_COUNT >= 4 else (2 if GPU_COUNT >= 2 else 1)
 
 for model_idx, model_name in enumerate(model_order):
@@ -888,7 +935,8 @@ for model_idx, model_name in enumerate(model_order):
     )
     t_boot = time.time()
 
-    # Merge any discovered adapters across profiles sharing this base model (usually empty).
+    # Use adapter manifest from the first profile for this base model (currently 0 adapters in M0;
+    # extend to merge adapter manifests across profiles if comparing base vs LoRA on one model).
     first_adapters = model_profiles[0]["adapters"]
     adapter_map = getattr(first_adapters, "adapters", None) or {}
     detected_ranks = [
@@ -914,10 +962,9 @@ for model_idx, model_name in enumerate(model_order):
         extra_args=MODEL_VLLM_EXTRA_ARGS.get(model_name, ()),
     )
     server = VllmServer(vllm_cfg, adapter_manifest=first_adapters)
-    server.start()
-    print(f"vLLM ready on {server.base_url} in {time.time() - t_boot:.1f}s", flush=True)
-
     try:
+        server.start()
+        print(f"vLLM ready on {server.base_url} in {time.time() - t_boot:.1f}s", flush=True)
         models_reg = server.create_model_registry(
             aliases=[model_name],
             model_prefix="openai/",
@@ -1410,8 +1457,18 @@ def push_kaggle_eval_notebook(
         method="POST",
     )
     opener = urllib.request.urlopen if urlopen_fn is None else urlopen_fn
-    with opener(req, timeout=60) as resp:
-        raw_resp = resp.read().decode("utf-8")
+    try:
+        with opener(req, timeout=60) as resp:
+            raw_resp = resp.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace")[:1000]
+        except Exception:
+            pass
+        raise RuntimeError(
+            f"Kaggle REST push failed with HTTP {exc.code} {exc.reason}: {err_body}"
+        ) from exc
     parsed = json.loads(raw_resp)
     for invalid_key in ("invalidCompetitionSources", "invalidDatasetSources", "invalidModelSources"):
         bad = parsed.get(invalid_key)

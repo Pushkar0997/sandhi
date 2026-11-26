@@ -3,23 +3,24 @@ from __future__ import annotations
 
 import ast
 import base64
+import io
 import json
 import shutil
 import subprocess
 import sys
+import urllib.error
 import zipfile
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
+from sandhi import cli as sandhi_cli
 from sandhi.holdout import (
-    HOLDOUT_40_REPO_COUNTS,
     HOLDOUT_40_TASK_IDS,
     SANITY_3_TASK_IDS,
     _resolve_kaggle_auth_header,
     build_kaggle_eval_notebook,
-    build_kaggle_rest_push_payload,
     build_kaggle_save_payload,
     push_kaggle_eval_notebook,
     task_id_to_repo,
@@ -265,7 +266,12 @@ def test_G03_holdout_split_and_notebook_builder(tmp_path: Path) -> None:
     assert len(set(HOLDOUT_40_TASK_IDS)) == 40
     assert HOLDOUT_40_TASK_IDS[:3] == SANITY_3_TASK_IDS
     repo_counts = Counter(task_id_to_repo(t) for t in HOLDOUT_40_TASK_IDS)
-    assert dict(repo_counts) == HOLDOUT_40_REPO_COUNTS
+    assert dict(repo_counts) == {
+        "fastapi/fastapi": 16,
+        "Textualize/rich": 16,
+        "psf/requests": 7,
+        "encode/httpx": 1,
+    }
 
     nb, embedded = build_kaggle_eval_notebook(
         [FLAGSHIP_DIR, EDGE_DIR],
@@ -318,6 +324,74 @@ def test_G03_holdout_split_and_notebook_builder(tmp_path: Path) -> None:
     assert payload["machineShape"] == "NvidiaL4"
     assert len(payload["modelDataSources"]) == 2
     assert "gemma-4-developer-agent" in payload["competitionDataSources"]
+
+    # Verify committed notebooks match the generator verbatim.
+    for mode_name, draws_n, rel_nb in (
+        ("sanity3", 1, "notebooks/sandhi_sanity3_eval.ipynb"),
+        ("holdout40", 2, "notebooks/sandhi_holdout40_eval.ipynb"),
+    ):
+        expected_nb, _ = build_kaggle_eval_notebook([FLAGSHIP_DIR, EDGE_DIR], mode=mode_name, draws=draws_n)
+        actual_nb = json.loads((REPO_ROOT / rel_nb).read_text(encoding="utf-8"))
+        assert actual_nb == expected_nb, f"{rel_nb} is out of sync with build_kaggle_eval_notebook"
+
+    # Extract and test _inspect_trace from Cell 4 on ATIF string-encoded JSON & cross-step observations.
+    c4_tree = ast.parse(code_cells[3]["source"])
+    inspect_fn_node = next(
+        n for n in c4_tree.body if isinstance(n, ast.FunctionDef) and n.name == "_inspect_trace"
+    )
+    fn_ns: dict = {"Path": Path, "json": json, "Counter": Counter}
+    exec(compile(ast.Module(body=[inspect_fn_node], type_ignores=[]), "inspect_trace", "exec"), fn_ns)
+    trace_file = tmp_path / "trace_sample.json"
+    trace_file.write_text(
+        json.dumps(
+            {
+                "steps": [
+                    {
+                        "tool_calls": [
+                            {"tool_call_id": "c1", "function_name": "edit_file"},
+                            {"tool_call_id": "c2", "function_name": "run_skill_script"},
+                            {"tool_call_id": "c3", "function_name": "read_file"},
+                        ],
+                        "observation": {
+                            "results": [
+                                {
+                                    "source_call_id": "c1",
+                                    "content": json.dumps({"status": "error", "error_type": "FileEditError"}),
+                                },
+                                {
+                                    "source_call_id": "c3",
+                                    "content": json.dumps({"status": "ok"}),
+                                },
+                            ]
+                        },
+                    },
+                    {
+                        "observation": {
+                            "results": [
+                                {
+                                    "source_call_id": "c2",
+                                    "content": {"status": "error", "error_type": "CommandError"},
+                                }
+                            ]
+                        }
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    t_info = fn_ns["_inspect_trace"](trace_file)
+    assert t_info["tool_errors"] == 2
+    assert t_info["edit_calls"] == 1 and t_info["edit_errors"] == 1
+    assert t_info["skill_calls"] == 1 and t_info["skill_errors"] == 1
+
+    # Verify binary (.safetensors) files_b64 round-trip.
+    bin_prof = _copy_profile(EDGE_DIR, tmp_path / "edge_with_bin")
+    (bin_prof / "adapters" / "tiny").mkdir(parents=True)
+    raw_bytes = b"\x00\x01\x02SANDHI_BINARY_TEST\xff"
+    (bin_prof / "adapters" / "tiny" / "adapter_model.safetensors").write_bytes(raw_bytes)
+    _, emb_bin = build_kaggle_eval_notebook([bin_prof], mode="sanity3", draws=1)
+    assert base64.b64decode(emb_bin[0].files_b64["adapters/tiny/adapter_model.safetensors"]) == raw_bytes
 
 
 def test_N04_notebook_builder_rejects_invalid_bundle(tmp_path: Path) -> None:
@@ -401,9 +475,38 @@ def test_G04_kaggle_rest_push_payload_and_dry_run(tmp_path: Path, monkeypatch: p
     assert len(captured["body"]["datasetDataSources"]) == 3
     assert len(captured["body"]["modelDataSources"]) == 2
 
+    # Verify ~/.kaggle/kaggle.json Basic auth & ~/.kaggle/access_token Bearer auth.
+    kdir = tmp_path / ".kaggle"
+    kdir.mkdir()
+    (kdir / "kaggle.json").write_text(json.dumps({"username": "u1", "key": "k1"}), encoding="utf-8")
+    assert _resolve_kaggle_auth_header(environ={}, home_dir=tmp_path) == (
+        "Basic " + base64.b64encode(b"u1:k1").decode("ascii")
+    )
+    (kdir / "access_token").write_text("TOK_FILE\n", encoding="utf-8")
+    assert _resolve_kaggle_auth_header(environ={}, home_dir=tmp_path) == "Bearer TOK_FILE"
+
+    # Verify CLI entrypoints (build-eval-nb & push-eval-nb --dry-run).
+    cli_nb = tmp_path / "cli_out.ipynb"
+    assert sandhi_cli.main(
+        ["build-eval-nb", "--mode", "sanity3", "--profiles", str(EDGE_DIR), "-o", str(cli_nb)]
+    ) == 0
+    assert cli_nb.is_file()
+    assert sandhi_cli.main(
+        [
+            "push-eval-nb",
+            "--slug",
+            "pushkarkumar0997/sandhi-sanity3-eval",
+            "--title",
+            "Sandhi Sanity3 Eval",
+            "--profiles",
+            str(EDGE_DIR),
+            "--dry-run",
+        ]
+    ) == 0
+
 
 def test_N05_kaggle_rest_push_rejects_missing_creds_and_invalid_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """N-05: REST push fails cleanly without creds and rejects invalid Kaggle data sources."""
+    """N-05: REST push fails cleanly without creds, on HTTP errors, and on invalid Kaggle data sources."""
     with pytest.raises(RuntimeError, match="credentials not found"):
         _resolve_kaggle_auth_header(environ={}, home_dir=tmp_path)
 
@@ -426,4 +529,19 @@ def test_N05_kaggle_rest_push_rejects_missing_creds_and_invalid_sources(tmp_path
             mode="sanity3",
             draws=1,
             urlopen_fn=lambda req, timeout=60: _BadSourceResp(),
+        )
+
+    def _raise_http_err(req, timeout=60):
+        raise urllib.error.HTTPError(
+            req.full_url, 400, "Bad Request", hdrs=None, fp=io.BytesIO(b'{"message":"invalid model slug"}')
+        )
+
+    with pytest.raises(RuntimeError, match="HTTP 400.*invalid model slug"):
+        push_kaggle_eval_notebook(
+            [EDGE_DIR],
+            slug="pushkarkumar0997/sandhi-sanity3-eval",
+            title="Sandhi Sanity3 Eval",
+            mode="sanity3",
+            draws=1,
+            urlopen_fn=_raise_http_err,
         )

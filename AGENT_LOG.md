@@ -6,6 +6,24 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`, verifier fixes)
+
+**Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines
+**Mode:** remediation of independent `spec-verifier` findings on `e998de3`
+**Tasks attempted:** M0-EVAL-01 (remediation pass)
+**Landed:**
+- Fixed confirmed High bug in `_inspect_trace` (`src/sandhi/holdout.py`): now collects `obs_by_id` across all ATIF steps and decodes JSON-string `content` payloads directly instead of double-escaping via `json.dumps(obs)` (previously 100% false-negative on tool/edit/skill error counts).
+- Hardened live 4×L4 safety & scorer parity: added defensive `install_litellm_reasoning_patch()` hook, added fail-fast 4×L4 VRAM/GPU-count guard for 31B runs (`>=4` GPUs or `>=80 GiB`), moved `server.start()` inside `try/finally`, and added `urllib.error.HTTPError` body surfacing in `push_kaggle_eval_notebook`.
+- Closed spec drift & test gaps: updated `spec/architecture.md` capability register (marking Holdout-40 notebook `in progress` until live 4×L4 run), documented Kaggle REST auth paths & `Kaggle/kaggle-cli#1140`, strengthened `G-03`/`G-04`/`N-05` tests (literal `16/16/7/1` counts, `_inspect_trace` ATIF string+dict+cross-step test, `files_b64` binary round-trip, CLI entrypoints, `kaggle.json`/`access_token` auth, `HTTPError`, and committed `.ipynb` sync check), and rebuilt `notebooks/sandhi_{sanity3,holdout40}_eval.ipynb`.
+**Did not land:** Live 4×L4 execution still awaits local `KAGGLE_API_TOKEN` / `~/.kaggle/access_token` (or Kaggle UI input attachment) due to `Kaggle/kaggle-cli#1140`.
+**Compute / remote resources:** Local PC lightweight only (`pytest` <3s, `spec_lint` <1s); 0 Codespaces running; `0s` Kaggle GPU quota used (30h remaining).
+**Blockers:** Same upstream Kaggle MCP bug `Kaggle/kaggle-cli#1140` — unblocked via `KAGGLE_API_TOKEN` + `python -m sandhi push-eval-nb`.
+**Noticed, did not fix:** Before M3 public Apache 2.0 release (post-Dec 2), verify Apache 2.0 license/attribution for the scorer-like local sandbox wheel-selection helper pattern in `src/sandhi/holdout.py`. Also base64-embedding `.safetensors` in Cell 3 will need a private Kaggle dataset mount if large (150–450 MB) LoRAs are tested in M1/M2.
+**Spec changes:** Updated `spec/architecture.md` (capability status, secrets paths, and REST push workaround note).
+**Next action:** Re-verify with independent `spec-verifier`, then stop and hand off exact one-command unblock to push & run 4×L4 `sanity3` and `holdout40`.
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0 (`feat/m0-eval-01-holdout-harness`)
 
 **Milestone:** M0 — Competition Bootstrap, Validator & Dual-Track Baselines

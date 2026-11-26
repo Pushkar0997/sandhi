@@ -46,7 +46,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Deterministic submission zip packaging + SHA-256 digest (`sandhi pack`) | supported | M0 — reproducible submissions & variance tracking |
 | Stdlib AST symbol/caller/test locator (`locate.py`, handles `async def`) | supported | M0/M1 — fast localization without graph-tool failures |
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
-| Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported | M0/M1 — statistical A/B ablation before LB submits |
+| Kaggle 4×L4 Holdout-40 automated evaluation notebook | in progress (generator & REST dry-run supported; live 4×L4 execution pending `KAGGLE_API_TOKEN`) | M0/M1 — statistical A/B ablation before LB submits |
 | Multi-candidate `ParallelAgent` / `SequentialAgent` solver+selector (E4B & 31B) | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |
@@ -68,7 +68,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 
 - Stored about users: none.
 - Never logged: `KAGGLE_API_TOKEN`, `GITHUB_PAT`, `.env`, any credential header.
-- Secrets: Stored strictly outside this repo (`~/.gemini/config/mcp_config.json`, Windows Keyring for `gh`); competition data is gitignored and never redistributed.
+- Secrets: Stored strictly outside this repo (`~/.gemini/config/mcp_config.json`, optional local Kaggle REST auth via `KAGGLE_API_TOKEN` env / `~/.kaggle/access_token` / `~/.kaggle/kaggle.json`, and Windows Keyring for `gh`); competition data is gitignored and never redistributed.
 
 ## 8. Architecture claims register
 
@@ -87,5 +87,5 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 - **Never run locally:** vLLM serving, Docker SWE-bench containers, full dataset/snapshot extraction, LoRA training, local LLMs, parallel pytest workers.
 - **CI runner:** GitHub Actions `ubuntu-latest` (`.github/workflows/spec-gate.yml`) running `bash scripts/spec-gate.sh ci` (`spec_lint --strict` + full unit tests).
 - **On-demand Linux CPU / Docker:** GitHub Codespaces (`standardLinux32gb`, 4 cores / 16 GB RAM, 180 core-hrs/month Student Pack) via `gh cs` — mandatory `gh cs stop` teardown immediately after any job.
-- **GPU evaluation & training:** Kaggle 4×L4 interactive notebooks via Kaggle MCP (`96 GB` VRAM, internet disabled, 2× quota burn = 15 real 4×L4 hrs before Nov 28 reset + 15 real hrs Nov 28–Dec 2).
+- **GPU evaluation & training:** Kaggle 4×L4 interactive/batch notebooks (`96 GB` VRAM, `machineShape="NvidiaL4"`, internet disabled, 2× quota burn = 15 real 4×L4 hrs before Nov 28 reset + 15 real hrs Nov 28–Dec 2). Due to upstream `Kaggle/kaggle-cli#1140` (hosted MCP `save_notebook` silently drops `*DataSources`), push notebooks via `sandhi push-eval-nb` (`POST /api/v1/kernels/push`) and monitor/download results via Kaggle MCP.
 - **Teardown & quota invariant:** Check `get_accelerator_quota` and `gh cs list` before launching heavy jobs; cancel broken Kaggle sessions and stop Codespaces immediately; record all usage in `AGENT_LOG.md` and `BRIEF.md`.
