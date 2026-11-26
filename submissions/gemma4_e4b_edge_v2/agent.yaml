@@ -1,0 +1,8 @@
+name: sandhi_edge_e4b_v2
+agent_class: SequentialAgent
+description: >-
+  Two-stage Sandhi Edge E4B pipeline: grounded grep-first solver (no submit_patch)
+  followed by a fresh-context diff/test verifier and repair agent that submits.
+sub_agents:
+  - config_path: sub_agents/solver.yaml
+  - config_path: sub_agents/verifier.yaml
