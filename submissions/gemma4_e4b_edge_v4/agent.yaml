@@ -1,0 +1,9 @@
+name: sandhi_edge_e4b_v4
+agent_class: SequentialAgent
+description: >-
+  Hybrid Sandhi Edge E4B v4: fast grounded grep-first solver with /tmp/apply_fix.py
+  edit fallback + /tmp/cand_a.patch backup (Stage 1) followed by a fresh-context
+  non-destructive verifier and surgical repairer (Stage 2).
+sub_agents:
+  - config_path: sub_agents/solver.yaml
+  - config_path: sub_agents/verifier.yaml
