@@ -6,6 +6,30 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-27 — Gemini 4 / Antigravity — M1/M2 (`feat/m0-eval-01-holdout-harness`, 31B forensics + 31B v2 & E4B v4 sanity3 launch)
+
+**Milestone:** M1 (`31B v2`) + M2 (`E4B v4`) pre-reset preparation; Daily Submit #2 blocked by Kaggle's 1-pending-submission queue rule
+**Mode:** Human-approved LB submit attempt + 31B M0 trace forensics + dual-track candidate build & combined `sanity3` launch
+**Tasks attempted:** M2-SUB-01 (attempted E4B v2 LB submit; blocked until `ref=58959615` finishes scoring), M1-ABL-01 (`gemma4_31b_flagship_v2` built), M2-E4B-01 (`gemma4_e4b_edge_v4` built)
+**Landed:**
+- Attempted human-approved Daily Submission #2 (`dist/sandhi_e4b_v2_459798db7d0c.zip`, `4,091` bytes uploaded HTTP 200) → Kaggle API returned `"Submission not allowed: Your team already has 1 pending submissions; please wait for one to finish scoring"` (`ref=58959615` still pending at ~24.5h; Nov 27 UTC window stays open until `2026-11-28 00:00 UTC` / `05:30 AM IST`).
+- Ran `0s`-GPU forensic audit on all 80 M0 31B Holdout-40 traces (`sandhi-holdout40-31b` v2):
+  - **Major discovery:** **`78 / 96` (`81%`) of 31B's `write_file` calls crashed (`FileWriteError`)** trying to write `/tmp/repro.py`!
+  - **`7 / 11` timeouts (`8m` cap) already had a non-empty patch** while burning `thinking_budget: 3072` per turn (`303.3s` avg), and `skill_calls = 0/80` (`sandhi-core` never invoked); also caught 2 `SyntaxError`/`ImportError` runs (`fastapi_14306`, `fastapi_13920`).
+- Built, validated (`0` errors/warnings), added to CI tests (`15/15` passed), and committed (`5a0469b`) BOTH next-gen candidates:
+  - **`submissions/gemma4_31b_flagship_v2/`** (digest `1e17a518c719`): flat 6-tool surface (drops unused `sandhi-core`), `thinking_budget: 2048`, `max_tool_calls: 44`, `max_time_minutes: 8.5`, `/tmp` strictly via `run_command` heredocs, mandatory `py_compile` + import check + early-edit discipline.
+  - **`submissions/gemma4_e4b_edge_v4/`** (digest `7c5ed1535576`): hybrid keeping E4B v2's fast zero-timeout 2-stage flow (`18.75%`) + E4B v3's `/tmp/apply_fix.py` edit-error killer (`51% → 38%`) while banning unguarded `git checkout -- .` via `/tmp/cand_a.patch` backup/restore.
+- QuickSaved private Holdout-40 notebooks (`0s` GPU, push #1 warm-up ready for tomorrow's `05:30 AM IST` `30h` quota reset): `pushkarkumar0997/sandhi-holdout40-31b-v2` (`147899662`) & `pushkarkumar0997/sandhi-holdout40-e4b-v4` (`147899677`).
+- Launched combined `pushkarkumar0997/sandhi-sanity3-eval` v15 (`gemma4_31b_flagship_v2` + `gemma4_e4b_edge_v4`, ~30 min = ~`1.0h` of expiring `1.38h` pre-reset quota).
+**Did not land:** Daily Submission #2 (awaiting `ref=58959615` completion) & full 2-draw Holdout-40 on 31B v2 / E4B v4 (queued for tomorrow's fresh `30h` quota reset at `2026-11-28 00:00 UTC`).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running; **1 active Kaggle 4×L4 session running** (`sandhi-sanity3-eval` v15, ~1.0h of remaining `1.38h` pre-reset quota; full `30h` reset `2026-11-28T00:00:00Z`).
+**Blockers:** Kaggle 1-pending-submission limit blocks uploading E4B v2 until `ref=58959615` finishes scoring.
+**Noticed, did not fix:** Keep `dist/sandhi_e4b_v2_459798db7d0c.zip` ready to submit the moment `ref=58959615` finishes scoring.
+**Spec changes:** Updated `spec/architecture.md` (added `gemma4_31b_flagship_v2` & `gemma4_e4b_edge_v4`), `tests/test_validator_and_skills.py`, `AGENT_LOG.md`, and `BRIEF.md`.
+**Next action:** Check `sandhi-sanity3-eval` v15 results & `ref=58959615` LB score; submit `dist/sandhi_e4b_v2_459798db7d0c.zip` as soon as `ref=58959615` completes; after `2026-11-28 05:30 AM IST` `30h` reset, launch 2-draw Holdout-40 on `sandhi-holdout40-31b-v2` and `sandhi-holdout40-e4b-v4`.
+
+---
+
 ## 2026-11-27 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, E4B v3 Draw 1 results collected)
 
 **Milestone:** M0 (`M0-SUB-01` still scoring) + M2 (`E4B v3` Draw 1 analyzed)
