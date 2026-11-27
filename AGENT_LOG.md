@@ -6,6 +6,26 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-27 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, E4B v3 sanity3 & Holdout-40 Draw 1 launched)
+
+**Milestone:** M0/M2 — Track 2 Small Model (`E4B`) uplift + Paper Track verification
+**Mode:** 30-minute sprint window (`sanity3` trace fix + Holdout-40 Draw 1 launch before PC close)
+**Tasks attempted:** M2-E4B-01 (`gemma4_e4b_edge_v3` dry-run, refined, and launched on Holdout-40 Draw 1)
+**Landed:**
+- Checked Team **Vimarsha** Daily Submission #1 (`ref=58959615`, 31B `0657e72e2feb`): still queuing/scoring on Kaggle (`date=2026-11-26T17:50:12Z`, normal 20–24h queue).
+- Verified Research Paper Track (`gemma-4-developer-agent-paper`, ID `163111`, \$35k) live via Kaggle MCP: confirmed deadline closed `2026-11-12T23:59:00Z`; active live prize pool through `2026-12-02 23:59 UTC` is \$75k (\$65k Main + \$10k Small Model Bonus).
+- Ran `gemma4_e4b_edge_v3` (`8bfbe707219c`) on `sanity3` v14 (`14.3m`, `0.49h` GPU quota): `0/3` solved on 3-task slice, `0` harness errors, `0` empty patches, `0` timeouts, **`edit_error_rate` dropped `66.7% → 37.5%` (`3/8`)**, `mean_s = 131.9s` (`proj_120_h = 4.65h`).
+- Trace inspection caught two crisp fixes landed in commit `2255595` (digest `035c3f055edf`, `15/15` tests + `spec_lint --strict` green): (1) forbid `write_file` on `/tmp/...` (strictly use `run_command` heredocs since `write_file` is `/workspace`-only) and (2) tighten Stage 2's decision gate so a non-zero repro exit forces repair before `submit_patch`.
+- Launched **`pushkarkumar0997/sandhi-holdout40-e4b-v3` v2** (`kernelId=147659954`, digest `035c3f055edf`, 40 tasks × 1 draw, `enableInternet=False`, private, ETA ~1.6h real / ~3.2h GPU quota inside remaining `4.79h` pre-reset quota).
+**Did not land:** E4B v3 Draw 1 completion (running on Kaggle cloud while user closes PC) & Daily Submission #2 (intentionally NOT submitted yet per user request).
+**Compute / remote resources:** Local PC lightweight only (<8s); 0 Codespaces running; **1 active Kaggle 4×L4 session running** (`pushkarkumar0997/sandhi-holdout40-e4b-v3` v2, ETA ~11:30 IST); Kaggle GPU quota `90737s` (`25.20h`) used before v2 launch / `108000s` (`30.0h`) weekly (`4.79h` pre-reset remaining; full `30h` reset `2026-11-28T00:00:00Z`).
+**Blockers:** None.
+**Noticed, did not fix:** After E4B v3 Draw 1 finishes (~11:30 IST), compare Draw 1 vs E4B v2 (`9/40` d1, `6/40` d2, mean `7.5/40`); run Draw 2 after tomorrow's `05:30 AM IST` 30h quota reset if Draw 1 shows lift, and get human approval for Daily Submission #2 (Nov 27 UTC, before tomorrow `05:30 AM IST`).
+**Spec changes:** Updated `BRIEF.md` and `AGENT_LOG.md`.
+**Next action:** When back at PC: (1) check `ref=58959615` (`Vimarsha` 31B) Public LB score & `total_bytes`; (2) collect `pushkarkumar0997/sandhi-holdout40-e4b-v3` v2 Draw 1 results & traces; (3) decide Daily Submission #2 for Nov 27 UTC (`dist/sandhi_e4b_v2_459798db7d0c.zip`, `18.75%` 2-draw verified).
+
+---
+
 ## 2026-11-26 — Gemini 4 / Antigravity — M0/M2 (`feat/m0-eval-01-holdout-harness`, LB Submit #1 & E4B v3 ready)
 
 **Milestone:** M0 (`M0-SUB-01` queued!) + M2 (`gemma4_e4b_edge_v3` built & staged)
