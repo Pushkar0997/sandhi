@@ -6,6 +6,27 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-27 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, E4B v3 Draw 1 results collected)
+
+**Milestone:** M0 (`M0-SUB-01` still scoring) + M2 (`E4B v3` Draw 1 analyzed)
+**Mode:** Holdout-40 Draw 1 collection & ablation diagnosis
+**Tasks attempted:** M2-E4B-01 (`gemma4_e4b_edge_v3` Draw 1 evaluation)
+**Landed:**
+- Collected `pushkarkumar0997/sandhi-holdout40-e4b-v3` v2 Draw 1 (`035c3f055edf`, `101.9m` wall time, `0/40` harness crashes):
+  - **Solved:** `7/40` (`17.5%`) — `fastapi 2/16 (12.5%, new solve fastapi_14360!)`, `requests 4/7 (57.1%)`, `rich 1/16 (6.3%)`, `httpx 0/1`. Combined E4B solvable pool across v1/v2/v3 is now **`12/40` (`30.0%`)**.
+  - **Proven wins:** **`edit_error_rate` dropped `51.97%` (v1) / `50.96%` (v2) → `37.96%` (`41/108`)**, pytest `exit_code=2` syntax/collection errors dropped `7.5% → 2.5%` (`1/40`), `write_file(/tmp)` errors dropped to **`0`**, and `/tmp/apply_fix.py` fallback fired `18` times cleanly.
+  - **Identified regressions:** Stage 2's `git checkout -- .` instruction doubled `empty_patches` (`7.5% → 15.0%`, `6/40`) and upfront `/tmp/repro.py` slowed runtime to `141.2s` (`2/40` timeouts including `requests_7427`, `proj_120_h = 4.96h`).
+  - **Verdict:** **E4B v2 (`459798db7d0c`, `18.75%` 2-draw verified, `0` timeouts)** remains our promoted Small Model LB candidate for Daily Submission #2; combine v2's speed/zero-timeout flow + v3's `/tmp/apply_fix.py` edit fallback (without destructive `git checkout`) + Best-of-2 candidate backup/restore in **E4B v4** for the Nov 28 `30h` quota reset.
+- Checked Team **Vimarsha** Daily Submission #1 (`ref=58959615`, 31B): still scoring (`total_bytes=0`, queued `2026-11-26T17:50:12Z`, ~20h elapsed).
+**Did not land:** Daily Submission #2 (`dist/sandhi_e4b_v2_459798db7d0c.zip`) — awaiting Pushkar's explicit go-ahead.
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running; **0 active Kaggle GPU sessions running** (`time_reserved = 0s`); Kaggle GPU quota `103015s` (`28.62h`) used / `108000s` (`30.0h`) weekly — **`1.38h` remaining** (ideal for 2 pre-reset `sanity3` dry-runs of 31B v2 & E4B v4 tonight!) before full `30h` reset at `2026-11-28T00:00:00Z` (`05:30 AM IST`).
+**Blockers:** None.
+**Noticed, did not fix:** Never include unguarded `git checkout -- .` in verifier prompts (always require restoring `/tmp/cand_a.patch` if an alternative fix is empty or fails `py_compile`).
+**Spec changes:** Logged E4B v3 Draw 1 results in `spec/evals.md`, `AGENT_LOG.md`, and `BRIEF.md`.
+**Next action:** (1) Get Pushkar's approval to submit Daily Submission #2 (`dist/sandhi_e4b_v2_459798db7d0c.zip`, `18.75%`, `0` timeouts) for Nov 27 UTC; (2) check `ref=58959615` once scoring completes; (3) optionally build + `sanity3`-verify **31B v2** (M1) and **E4B v4** (M2) with our remaining `1.38h` so full 2-draw Holdout-40 runs launch cleanly right after tomorrow's `05:30 AM IST` `30h` reset.
+
+---
+
 ## 2026-11-27 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, E4B v3 sanity3 & Holdout-40 Draw 1 launched)
 
 **Milestone:** M0/M2 — Track 2 Small Model (`E4B`) uplift + Paper Track verification
