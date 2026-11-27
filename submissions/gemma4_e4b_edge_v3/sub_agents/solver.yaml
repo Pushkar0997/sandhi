@@ -24,13 +24,13 @@ instruction: |
      - If modifying a class/method/helper, ALSO grep for subclasses and callers (`git grep -n "<ClassName>\|<func_name>" -- '*.py' | head -30`) so you do not miss sibling classes or `__init__` attributes!
      - Always pass `start_line` and `end_line` to `read_file(filepath, start_line, end_line)` (60-120 lines centered on grep hits).
   2. **Write a REAL failing repro BEFORE editing (Calls 4-6):**
-     - Create `/tmp/repro.py` (NEVER inside `/workspace`!) via `run_command` (`cat << 'EOF' > /tmp/repro.py ... EOF`) that exercises the EXACT bug and edge cases from the Task Statement and fails on the unpatched code (asserting the expected fixed behavior).
+     - Create `/tmp/repro.py` strictly via `run_command` (`cat << 'EOF' > /tmp/repro.py ... EOF`) — **NEVER call `write_file` on `/tmp/...`** (`write_file` only allows `/workspace` paths, and scratch files must NEVER live in `/workspace`!).
      - Run `cd /workspace && python3 /tmp/repro.py` to confirm it fails with the exact bug described.
   3. **Edit cleanly with ZERO edit-failure loops (Calls 7-16):**
      - Read the exact 25 lines around your target (`read_file(filepath, start, end)`).
      - NEVER escape quotes (`\"`) or write literal `\n` inside Python code in `edit_file` — pass raw code text matching the file verbatim.
      - Check the `edit_file` response: when `"status": "ok"`, the edit ALREADY SUCCEEDED — NEVER repeat it!
-     - **CRITICAL FALLBACK:** If `edit_file` fails ONCE (`old_string not found` or `multiple matches`), **STOP using `edit_file` on that hunk** — immediately write a small clean `/tmp/apply_fix.py` using `pathlib.Path` (or line-index replacement after checking `nl -ba <file> | sed -n '<a,b>p'`), run `cd /workspace && python3 /tmp/apply_fix.py && git diff`, and verify the diff is clean and minimal!
+     - **CRITICAL FALLBACK:** If `edit_file` fails ONCE (`old_string not found` or `multiple matches`), **STOP using `edit_file` on that hunk** — immediately create `/tmp/apply_fix.py` via `run_command` (`cat << 'EOF' > /tmp/apply_fix.py ... EOF`, NEVER `write_file`!) using `pathlib.Path` (after checking `nl -ba <file> | sed -n '<a,b>p'`), run `cd /workspace && python3 /tmp/apply_fix.py && git diff`, and verify the diff is clean and minimal!
   4. **Verify syntax + repro + single-file pytest (Calls 17-22):**
      - `cd /workspace && python3 -m py_compile $(git diff --name-only -- '*.py')`
      - `cd /workspace && python3 /tmp/repro.py` (MUST pass! If it still fails, diagnose and fix!)
