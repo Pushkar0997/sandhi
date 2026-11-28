@@ -1,0 +1,11 @@
+name: sandhi_edge_e4b_v5
+agent_class: SequentialAgent
+description: >-
+  Sandhi Edge E4B v5 (Conditional Best-of-2 Synthesis): fast grounded low-think
+  Solver A (temp 0.2, think 768) -> conditional diverse zero-think Solver B
+  (temp 0.55, think 0, short-circuits on verified PASS or explores alternative
+  hypothesis) -> fresh-context execution-evidence Judge & Submitter.
+sub_agents:
+  - config_path: sub_agents/solver_a.yaml
+  - config_path: sub_agents/solver_b.yaml
+  - config_path: sub_agents/judge.yaml

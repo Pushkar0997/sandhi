@@ -1,0 +1,10 @@
+name: sandhi_flagship_31b_v3
+agent_class: SequentialAgent
+description: >-
+  Sandhi Flagship 31B v3 (2-Stage Fresh-Context Architecture): fast grounded
+  Solver (Stage 1, think 1280, max 20 calls, saves /tmp/cand_a.patch before
+  ADK compaction) -> fresh-context Edge-Case Auditor & Surgical Repairer
+  (Stage 2, include_contents=none, think 1536, max 14 calls, submits cleanly).
+sub_agents:
+  - config_path: sub_agents/solver.yaml
+  - config_path: sub_agents/auditor.yaml
