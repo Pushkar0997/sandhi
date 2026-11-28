@@ -57,3 +57,26 @@
 **Rejected:**
 - *Local Docker SWE-bench sandbox on Windows 8 GB laptop:* Guaranteed swap thrashing and OOM crashes.
 **Revisit if:** Local hardware is upgraded to >= 32 GB RAM + discrete GPU.
+
+---
+
+## D-006 — Timeout-Proof 31B Budget Ceiling (`max_time_minutes <= 4.5`, `thinking_budget = 1024`)
+
+**Status:** decided (2026-11-28)
+**Decision:** Cap all Track 1 (`31B`) submission candidates at `max_time_minutes: 4.5`, `thinking_budget: 1024–1280`, `timeout_seconds: 120`, and require Holdout-40 projected 150-task runtime strictly `< 8.5 hours` before any Kaggle LB upload.
+**Rationale:** Daily LB Submission #1 (`ref=58959615`, `31B v0`, `303.3s/task` = `10.36h` @ 120 tasks, `12.89h` @ 150 tasks) failed with Kaggle `Notebook Timeout` (no partial scoring). Empirical 1,350-run data (Topic 762144) confirmed `thinking_budget=1024` matches `4096` accuracy (`48/150` vs `48/150`) while slashing latency and raising explicit submissions.
+**Rejected:**
+- *Submitting any 31B config with `mean_s > 240s` (`> 10h` @ 150 tasks):* Unacceptable risk of burning a 25–35h submission queue slot on a 12h timeout.
+**Revisit if:** Kaggle officially confirms partial scoring or a smaller hidden split (`<= 100` tasks).
+
+---
+
+## D-007 — Sequential Fresh-Context (`include_contents: none`) & `/tmp/cand_*.patch` Over `ParallelAgent`
+
+**Status:** decided (2026-11-28)
+**Decision:** Use `SequentialAgent` with `include_contents: none` on verifier/auditor/judge stages and non-destructive `/tmp/cand_a.patch` + `/tmp/cand_b.patch` artifacts (instead of `ParallelAgent`) for multi-stage verification and Best-of-2 synthesis.
+**Rationale:** All ADK branches inside Container A share a single `/workspace` filesystem, so concurrent `ParallelAgent` editing corrupts repo state. Fresh-context `SequentialAgent` cleanly eliminates ADK context-compaction drift (`14,336` token threshold), boosted E4B Holdout-40 by `+36.4%` (`v2`), and delivered our first `3/3 (100%)` 31B `sanity3` sweep (`v3`), while `/tmp/cand_a.patch` prevents the empty-patch regressions caused by unguarded `git checkout -- .` in `E4B v3`.
+**Rejected:**
+- *Concurrent `ParallelAgent` editing:* Filesystem race conditions inside Container A.
+- *Unguarded `git checkout -- .` before repair:* Doubled E4B empty patches (`7.5% → 15.0%`).
+**Revisit if:** Harness ever provides isolated per-branch sandbox containers.

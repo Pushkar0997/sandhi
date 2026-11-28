@@ -2,36 +2,38 @@
 
 **Deterministic AST-Grounded Patch Engine & Local-First Open-Weight SWE Agent Runtime.**
 
-In Panini's *Ashtadhyayi* (the world's oldest formal generative grammar), **Sandhi (सन्धि)** is the exact, rule-governed structural junction where separate elements fuse cleanly while preserving every invariant. **Sandhi** applies that same principle to autonomous software engineering with open-weight models (Gemma 4 2B–31B): pairing deterministic AST/call-graph navigation, safe verification deltas, and declarative ADK agent orchestration so single-GPU open models produce surgical, verified patches offline.
+In Panini's *Ashtadhyayi* (the world's oldest formal generative grammar), **Sandhi (सन्धि)** is the exact, rule-governed structural junction where separate elements fuse cleanly while preserving every invariant. **Sandhi** applies that same principle to autonomous software engineering with open-weight models (Gemma 4 2B–31B): pairing deterministic AST/call-graph navigation, fresh-context 2-stage verification, non-destructive `/tmp` candidate synthesis, and declarative ADK agent orchestration so single-node open models produce surgical, verified patches offline.
 
 ---
 
-## Dual Mission
+## Dual Mission & Live Sprint Status (Team **Vimarsha**)
 
 1. **Competition Sprint (Deadline: Dec 2, 2026 23:59 UTC):**
    Compete in [Google - The Gemma 4 Developer Agent Competition](https://www.kaggle.com/competitions/gemma-4-developer-agent) across **both** final submission slots:
-   - **Slot 1 — Main Prize (\$65,000):** `gemma-4-31b-it-qat-w4a16-ct` (`submissions/gemma4_31b_flagship/`)
-   - **Slot 2 — Small Model Bonus (\$10,000):** `gemma-4-e4b-it-qat-w4a16-ct` (`submissions/gemma4_e4b_edge/`)
+   - **Slot 1 — Main Prize (\$65,000):** `gemma-4-31b-it-qat-w4a16-ct` — `v0` baseline **`19.0 ± 0.0 / 40 (47.5%)`** on 2-draw Holdout-40 (Pass@2 `52.5%`); **`v3` 2-stage fresh-context architecture (`submissions/gemma4_31b_flagship_v3/`)** swept **`3/3 (100%)`** on `sanity3` (`0%` edit errors, `0` empty patches) and is running 2-draw Holdout-40 with timeout-proof `4.5m`/`1024`-think budgets (`< 8.5h` @ 150 tasks).
+   - **Slot 2 — Small Model Bonus (\$10,000):** `gemma-4-e4b-it-qat-w4a16-ct` — **`v2` 2-stage `SequentialAgent` (`submissions/gemma4_e4b_edge_v2/`)** jumped **`+36.4%`** over `v1` (`13.75% → 18.75%`, `0/80` timeouts, `proj_150h = 4.9h`); **`v4`** cut `edit_error_rate` from `51% → 11.1%` (`sanity3`) and is running 2-draw Holdout-40, with deterministic Best-of-2 **`v5`** ready next.
+   - **Full Scoreboard, Architectures & 11 Mistake Postmortems:** See **[`EXPERIMENTS.md`](EXPERIMENTS.md)**.
 2. **Reusable, Commercializable Product (Post-Competition):**
    An Apache 2.0 open-core **air-gapped / local-first SWE agent runtime** for enterprises, research labs, and developers running open-weight models on consumer or single-node GPUs:
-   - Portable declarative agent profiles (`agent.yaml` + `skills/`) compatible with Google ADK, vLLM, and Ollama
+   - Portable declarative agent profiles (`agent.yaml` + `sub_agents/` + `skills/`) compatible with Google ADK, vLLM, and Ollama
    - Zero-dependency AST symbol/caller/test locators (`locate.py`) and pre-submission test-delta/hygiene verifiers (`verify_delta.py`)
-   - Offline submission validator & reproducible variance-aware evaluation harness (`sandhi validate`, `sandhi pack`)
+   - Offline submission validator, deterministic packager & zero-internet Kaggle 4×L4 Holdout-40 evaluation harness (`sandhi validate`, `sandhi pack`, `sandhi build-eval-nb`, `sandhi push-eval-nb`)
 
 ---
 
 ## Quick Start
 
 ```bash
-# Validate both submission bundles against all Kaggle harness rules (<1s, low RAM)
-python -m sandhi validate submissions/gemma4_31b_flagship
-python -m sandhi validate submissions/gemma4_e4b_edge
+# Validate any submission bundle against all Kaggle harness & ADK rules (<1s, low RAM)
+python -m sandhi validate submissions/gemma4_31b_flagship_v3
+python -m sandhi validate submissions/gemma4_e4b_edge_v4
+python -m sandhi validate submissions/gemma4_e4b_edge_v5
 
 # Package a verified submission.zip with deterministic SHA-256 digest
-python -m sandhi pack submissions/gemma4_31b_flagship -o dist/sandhi_31b_v1.zip
-python -m sandhi pack submissions/gemma4_e4b_edge -o dist/sandhi_e4b_v1.zip
+python -m sandhi pack submissions/gemma4_31b_flagship_v3 -o dist/sandhi_31b_v3.zip
+python -m sandhi pack submissions/gemma4_e4b_edge_v4 -o dist/sandhi_e4b_v4.zip
 
-# Run spec lint + fast unit tests locally
+# Run spec lint + fast serial unit tests locally (8 GB RAM safe)
 python scripts/spec_lint.py --strict
 pytest tests/ -v
 ```
@@ -40,13 +42,15 @@ pytest tests/ -v
 
 ## Repository Layout
 
+- `EXPERIMENTS.md` — master 4×L4 benchmark scoreboard, architecture evolution, LB postmortems, and all 11 mistakes & fixes
 - `BRIEF.md` — 1-page sprint dashboard, next action, active remote quotas, copy-paste agent prompt
 - `CONTRACT.md` — unbreakable competition + product invariants (`INV-1`..`INV-6`)
 - `AGENTS.md` — agent rules, autonomy checkpoints, 8 GB local PC guardrails & cloud compute routing
-- `docs/COMPETITION_INTEL.md` — distilled rules, leaderboard reality, 4×L4 constraints, and empirical forum findings
-- `docs/HARNESS_REFERENCE.md` — official Kaggle `swegemma` harness technical specification
-- `src/sandhi/` — offline submission validator, packager, and CLI
-- `submissions/` — declarative ADK agent profiles & deterministic stdlib skill scripts (`locate.py`, `verify_delta.py`)
-- `spec/` — product, architecture, 6-day sprint plan, tasks, evals, smoke checklist, decisions
+- `AGENT_LOG.md` — append-only session journal & remote compute/quota ledger
+- `docs/COMPETITION_INTEL.md` & `docs/HARNESS_REFERENCE.md` — distilled rules, leaderboard reality, forum findings & official `swegemma` spec
+- `src/sandhi/` — offline submission validator, packager, Holdout-40 notebook builder, Kaggle REST pusher & CLI
+- `submissions/` — 8 versioned declarative ADK submission profiles (`31B v0/v2/v3` + `E4B v1/v2/v3/v4/v5`) & stdlib skills
+- `spec/` — product, architecture, 6-day sprint plan, tasks, evals, smoke checklist, decisions (`D-001`..`D-007`)
+- `scripts/` & `tests/` — strict spec linter (`spec_lint.py`), CI gate, and eval-tagged unit tests (`INV-*`, `G-*`, `N-*`)
 
 Licensed under **Apache 2.0**.

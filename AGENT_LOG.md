@@ -6,6 +6,29 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-28 — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, LB #1 timeout postmortem + `31B v3` 3/3 breakthrough + fresh `30h` quota Holdout-40 launches)
+
+**Milestone:** M1 (`31B v3` timeout-proof Holdout-40 running) + M2 (`E4B v4` Holdout-40 running, `E4B v5` deterministic ready)
+**Mode:** LB #1 failure postmortem + fresh `30.0h` quota sprint + full documentation & GitHub `main` sync
+**Tasks attempted:** M0-SUB-01 (diagnosed 12h timeout failure), M1-ARC-02 (`gemma4_31b_flagship_v3` built, swept `sanity3` `3/3`, hardened & launched on Holdout-40), M2-E4B-01 (`gemma4_e4b_edge_v4` launched on Holdout-40), M2-E4B-02 (`gemma4_e4b_edge_v5` built, trace-debugged & hardened)
+**Landed:**
+- Diagnosed Kaggle LB Submission #1 (`ref=58959615`, Team **Vimarsha**, `31B v0` `0657e72e2feb`): completed with **`Notebook Timeout`** (`total_bytes=0`, no score). Root cause: `31B v0` averaged `303.3s/task` (`10.36h` @ 120 tasks, `12.89h+` @ 150 hidden tasks + Docker setup) under `thinking_budget=3072`, `8m` cap, and `78` `/tmp` `write_file` errors, breaching Kaggle's hard 12h global limit (`D-006`).
+- Verified weekly Kaggle GPU quota reset cleanly to **`30.0h`** (`108,000s`, `15.0` real 4×L4 hours) at `2026-11-28 00:00 UTC`.
+- Collected `sandhi-sanity3-eval` v15 (`E4B v4` `1/3`, **`11.1%` edit error rate**, `0` empty, `0` timeouts, `106.2s` avg; `31B v2` `2/3`, `0/12` edit errors) and launched **`pushkarkumar0997/sandhi-holdout40-e4b-v4` v2** (`147899677`, 2 draws × 40 = 80 runs, `enableInternet=False`, private, ETA ~11:55 IST).
+- Built, validated, committed (`3650f37`), and `sanity3`-verified (`sandhi-sanity3-eval` v16, `48.7m`) three new/hardened candidates:
+  - **`gemma4_31b_flagship_v3` (`ccd9a20a5823` → fast-submit `50546dddc5a2`):** **First 31B profile to sweep `3/3 (100.0%)` on `sanity3`** (`fastapi_11194`, `rich_2725`, `httpx_3672`, `0` empty, `0` timeouts, `0/2` edit errors!). Trace audit caught Stage 2 spending ~140s debugging a throwaway `/tmp/edge_check.py` on `rich_2725`; hardened Stage 2 into a 20s fast-submit gate (`think=1024`, `4.5m` cap) and immediately launched **`pushkarkumar0997/sandhi-holdout40-31b-v3` v2** (`147984885`, 2 draws × 40 = 80 runs, ETA ~15:15 IST).
+  - **`gemma4_31b_flagship_v2` (`93a032a48d00`):** Fast flat `4.5m`/`1280` backup (`2/3` `sanity3`, `238.9s`, `0/8` edit errors).
+  - **`gemma4_e4b_edge_v5` (`314f4987dc9a` → deterministic `c7773d4cc725`):** `sanity3` v16 caught 3 clear bugs (LLM-echoed `PASS` on 0B diff, zero-think `solver_b` reset miss, `judge` `edit_file` loop) before spending Holdout-40 GPU hours; fixed with deterministic bash `py_compile` status, `think=512` on `solver_b`, and `/tmp/apply_fix_j.py` repair (`0789869`).
+- Created full root-level engineering & postmortem ledger [`EXPERIMENTS.md`](EXPERIMENTS.md), updated `spec/evals.md`, `spec/architecture.md`, `spec/decisions.md` (`D-006`, `D-007`), `README.md`, `BRIEF.md`, `.gitignore` (ignore `.agents/`), and expanded `tests/test_validator_and_skills.py` to validate all 8 profiles. Merged and pushed complete history to GitHub `main` (per explicit human instruction).
+**Did not land:** E4B v4 & 31B v3 Holdout-40 completion (both actively running on Kaggle 4×L4); Daily LB Submission #2 (E4B champion — scheduled for today afternoon once E4B v4 & v5 Holdout-40 compare).
+**Compute / remote resources:** Local PC lightweight only (<6s, serial); 0 Codespaces running; **2 active Kaggle 4×L4 sessions running** (`sandhi-holdout40-e4b-v4` v2 ETA ~11:55 IST & `sandhi-holdout40-31b-v3` v2 ETA ~15:15 IST); GPU quota `3.32h / 30.0h` used as of 10:41 IST (`26.68h` remaining).
+**Blockers:** None.
+**Noticed, did not fix:** `M0-SUB-01` stays unchecked until a scored (non-timeout) submission lands; independent `spec-verifier` audit will run before ticking M1/M2 tasks once today's Holdout-40 results finish.
+**Spec changes:** Added `EXPERIMENTS.md`; updated `spec/evals.md`, `spec/architecture.md`, `spec/decisions.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`, `.gitignore`, `tests/test_validator_and_skills.py`.
+**Next action:** At ~11:55 IST collect `E4B v4` 2-draw Holdout-40 results, smoke-test & run `E4B v5` (`c7773d4cc725`), submit the #1 verified E4B champion to Kaggle LB this afternoon (human approval gate), then verify `31B v3` Holdout-40 (~15:15 IST) so our timeout-proof #1 31B zip is ready the instant E4B clears the scoring queue.
+
+---
+
 ## 2026-11-27 — Gemini 4 / Antigravity — M1/M2 (`feat/m0-eval-01-holdout-harness`, 31B forensics + 31B v2 & E4B v4 sanity3 launch)
 
 **Milestone:** M1 (`31B v2`) + M2 (`E4B v4`) pre-reset preparation; Daily Submit #2 blocked by Kaggle's 1-pending-submission queue rule

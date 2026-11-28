@@ -20,12 +20,15 @@ sandhi/
 │   └── cli.py                  ← `sandhi validate`, `sandhi pack`, `sandhi build-eval-nb`, and `sandhi push-eval-nb` entrypoints
 ├── notebooks/                  ← Generated zero-internet Kaggle 4×L4 offline evaluation notebooks (no data)
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
-│   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main) v0 baseline: 31B model + sandhi-core stdlib skills
-│   ├── gemma4_31b_flagship_v2/ ← Track 1 ($65k Main) M1 candidate: flat 6-tool, thinking=2048, /tmp heredocs, 44 calls
-│   ├── gemma4_e4b_edge/        ← Track 2 ($10k Bonus) v1 baseline: E4B calibrated low-think
-│   ├── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver→verifier
-│   ├── gemma4_e4b_edge_v3/     ← Track 2 ($10k Bonus) v3 ablation: TDD repro-first + Python-fallback editor
-│   └── gemma4_e4b_edge_v4/     ← Track 2 ($10k Bonus) v4 hybrid: v2 speed + v3 Python fallback + non-destructive backup
+│   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main) v0 baseline: 31B model + sandhi-core stdlib skills (47.5% H40; timed out on LB >12h)
+│   ├── gemma4_31b_flagship_v2/ ← Track 1 ($65k Main) fast flat 6-tool: think=1280, 4.5m cap, 34 calls, /tmp heredocs (2/3 sanity3)
+│   ├── gemma4_31b_flagship_v3/ ← Track 1 ($65k Main) 2-stage SequentialAgent: Solver (think=1024) -> 20s Fast-Submit Auditor (3/3 sanity3!)
+│   ├── gemma4_e4b_edge/        ← Track 2 ($10k Bonus) v1 baseline: E4B calibrated low-think (13.75% H40)
+│   ├── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver->verifier (18.75% H40, 0 timeouts)
+│   ├── gemma4_e4b_edge_v3/     ← Track 2 ($10k Bonus) v3 ablation: TDD repro-first + /tmp/apply_fix.py fallback (38% edit err)
+│   ├── gemma4_e4b_edge_v4/     ← Track 2 ($10k Bonus) v4 hybrid: v2 speed + v3 Python fallback + /tmp/cand_a.patch backup (11.1% edit err sanity3)
+│   └── gemma4_e4b_edge_v5/     ← Track 2 ($10k Bonus) v5 conditional Best-of-2 Synthesis: Solver A -> Solver B -> Deterministic Judge
+├── EXPERIMENTS.md              ← Complete experiment scoreboard, architecture evolution & mistake/fix postmortem ledger
 ├── docs/                       ← Competition intelligence & official HARNESS_REFERENCE.md
 ├── spec/                       ← Spec-driven development v3 truth documents
 ├── scripts/                    ← Portable enforcement (`spec_lint.py`, `spec-gate.sh`, `protect-contract.sh`)
@@ -51,8 +54,9 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Stdlib AST symbol/caller/test locator (`locate.py`, handles `async def`) | supported | M0/M1 — fast localization without graph-tool failures |
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
 | Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported (verified across 249 live 4×L4 runs with 0 harness crashes) | M0/M1 — statistical A/B ablation before LB submits |
-| 2-stage `SequentialAgent` solver→verifier (`gemma4_e4b_edge_v2`) | supported (promoted +2.0 tasks mean on Holdout-40) | M2 — Track 2 Small Model uplift |
-| Multi-candidate `ParallelAgent` Best-of-N synthesis + selector | **not supported** | M1/M2 — unlocking Pass@k -> Pass@1 uplift |
+| 2-stage `SequentialAgent` fresh-context solver→verifier/auditor (`E4B v2/v4`, `31B v3`) | supported (E4B v2 `+2.0` tasks H40; 31B v3 `3/3` sanity3) | M1/M2 — Eliminating ADK compaction drift & raising accuracy |
+| Conditional Sequential Best-of-2 synthesis + `/tmp/cand_*.patch` judge (`E4B v5`) | supported (in validation — replaces unsafe `ParallelAgent` which races on `/workspace`) | M2 — Unlocking E4B Pass@2 -> Pass@1 uplift |
+| Concurrent `ParallelAgent` editing in shared Container A `/workspace` | **rejected** (filesystem race hazard; use sequential `/tmp/cand_*.patch` instead) | — |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |
 
@@ -67,7 +71,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 - Local `python scripts/spec_lint.py --strict` + `pytest -n 0 tests/`: **< 5 seconds**, **< 200 MB RAM**.
 - Skill script `locate.py` inside Container A (2 vCPU, 4 GiB RAM): **< 1.5 seconds**, stdout **<= 4,500 chars**.
 - Skill script `verify_delta.py` inside Container A: **< 2.0 seconds** (excluding optional targeted pytest), stdout **<= 4,500 chars**.
-- Per-task agent runtime on Kaggle 4×L4: average **<= 4.5 minutes** so 120 hidden tasks finish comfortably under 12 hours (~9h target including setup).
+- Per-task agent runtime on Kaggle 4×L4: average **<= 3.2 minutes** (`max_time_minutes <= 4.5` on 31B) so even a 150-task hidden split finishes comfortably under the 12-hour global ceiling (`< 8.5h` target including vLLM/sandbox setup).
 
 ## 7. Security and privacy
 
