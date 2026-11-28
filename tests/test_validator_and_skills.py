@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 FLAGSHIP_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship"
 FLAGSHIP_V2_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship_v2"
 FLAGSHIP_V3_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship_v3"
+FLAGSHIP_V4_DIR = REPO_ROOT / "submissions" / "gemma4_31b_flagship_v4"
 EDGE_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge"
 EDGE_V2_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge_v2"
 EDGE_V3_DIR = REPO_ROOT / "submissions" / "gemma4_e4b_edge_v3"
@@ -59,6 +60,10 @@ def test_INV1_validator_rules(tmp_path: Path) -> None:
     r31_v3 = validate_submission_dir(FLAGSHIP_V3_DIR)
     assert r31_v3.ok, r31_v3.errors
     assert r31_v3.models == {"gemma-4-31b-it-qat-w4a16-ct"}
+
+    r31_v4 = validate_submission_dir(FLAGSHIP_V4_DIR)
+    assert r31_v4.ok, r31_v4.errors
+    assert r31_v4.models == {"gemma-4-31b-it-qat-w4a16-ct"}
 
     re4 = validate_submission_dir(EDGE_DIR)
     assert re4.ok, re4.errors

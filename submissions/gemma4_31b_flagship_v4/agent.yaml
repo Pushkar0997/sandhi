@@ -1,0 +1,10 @@
+name: sandhi_flagship_31b_v4
+agent_class: SequentialAgent
+description: >-
+  Sandhi Flagship 31B v4 (Anti-Paralysis Fast 2-Stage Architecture): grounded
+  low-latency Solver (think 768, strict max 1 pre-edit repro, mandatory first
+  edit by Call 8, handoff <= 18 calls) -> fresh-context Fast-Submit & Rescue
+  Auditor (include_contents=none, think 1024), 4.3m cap (< 8.5h @ 150 tasks).
+sub_agents:
+  - config_path: sub_agents/solver.yaml
+  - config_path: sub_agents/auditor.yaml

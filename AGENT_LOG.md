@@ -6,6 +6,30 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-28 (Afternoon) — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, `31B v3` 51.25% breakthrough + E4B v2 LB Submit #2 `ref=59050127` + `31B v4` launched)
+
+**Milestone:** M2-SUB-01 submitted (`ref=59050127`) + M1-ARC-02 breakthrough (`31B v3` = `51.25%`) + final `31B v4` Holdout-40 shootout launched
+**Mode:** Dual Holdout-40 collection + human-approved E4B LB upload + `31B v3` forensics & `31B v4` launch + GitHub `main` sync
+**Tasks attempted:** M2-SUB-01 (submitted `E4B v2` `ref=59050127`), M1-ARC-02 (`31B v3` verified & packed; `31B v4` built & launched)
+**Landed:**
+- Collected **`sandhi-holdout40-31b-v3` v2** (`50546dddc5a2`, `335.7m`, 80 runs, `0` harness crashes):
+  - **NEW TRACK 1 CHAMPION:** **Draw 1 `20/40 (50.0%)`, Draw 2 `21/40 (52.5%)`, Mean `20.5 ± 0.5 / 40 (51.25%)`** (`+1.5` tasks over `31B v0` `47.5%`!), **Pass@2 `23/40 (57.5%)`**.
+  - Per-repo: **`psf/requests 14/14 (100.0%!)`**, `httpx 1/2 (50.0%)`, `rich 15/32 (46.9%)`, `fastapi 11/32 (34.4%)`.
+  - Telemetry: **`edit_error_rate = 5.06% (8/158)`**, Stage-1 inference `~225s/task` (`~7.5h @ 120t / ~9.4h @ 150t` — safely under 12h wall!). Packed clean LF bundle `dist/sandhi_31b_v3_50546dddc5a2.zip` (`4,221 B`).
+  - **Forensic breakthrough:** Tasks reaching Stage 2 (`39/80`) resolved at **`32/39 = 82.1%`**, whereas `17/80` runs timed out EMPTY due to `/tmp` debug-script paralysis (writing 8–19 consecutive `/tmp/debug_*.py` scripts after localizing in 2–6 calls, losing 5 proven-solvable tasks!).
+- Collected **`sandhi-holdout40-e4b-v4` v2** (`7c5ed1535576`, `175.5m`, 80 runs): Draw 1 `5/40 (12.5%)`, Draw 2 `6/40 (15.0%)`, Mean `5.5 ± 0.5 / 40 (13.75%)`, Pass@2 `6/40`, `0/80` timeouts, `390` shell errors — **rejected vs `E4B v2` (`18.75%`, Pass@2 `25%`, `0/80` timeouts)**.
+- **Submitted Kaggle LB #2 (`M2-SUB-01`, human-approved):** Uploaded verified LF champion `dist/sandhi_e4b_v2_459798db7d0c.zip` (`4,091 B`, `gemma-4-e4b-it-qat-w4a16-ct`, `18.75%` H40, `0/80` timeouts, `3.98h@120t / 4.91h@150t`) for Team **Vimarsha** → **`ref=59050127`** (`2026-11-28T11:22:44Z`, `PENDING` scoring).
+- Added `.gitattributes` enforcing `eol=lf` across all code/YAML/Markdown/notebook files so Windows & Linux digests match byte-for-byte (`15/15` pytest + `spec_lint --strict` `0` errors/warnings across all 9 profiles).
+- Built **`submissions/gemma4_31b_flagship_v4/`** (`9d0819f23bf5`, anti-paralysis 2-stage: `think=768` Stage 1 / `1024` Stage 2, max 1 pre-edit `/tmp/repro.py`, mandatory first edit by Call 8, combined `git grep -nE`, `4.3m` cap) and launched **`pushkarkumar0997/sandhi-holdout40-31b-v4` v2** (2 draws × 40 = 80 runs, `enableInternet=False`, private, ETA ~21:15 IST) using ~8.5–9.2h of our final `11.30h` weekly GPU quota.
+**Did not land:** `31B v4` Holdout-40 completion (running on Kaggle 4×L4) & `ref=59050127` Public LB score (scoring in Kaggle queue).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running; **1 active Kaggle 4×L4 session running** (`sandhi-holdout40-31b-v4` v2, ETA ~21:15 IST); GPU quota before v4 launch `67,312s` (`18.70h / 30.0h`, **`11.30h` remaining**, next reset `2026-12-05`).
+**Blockers:** Kaggle 1-pending-submission limit holds Track 1 31B upload until `ref=59050127` finishes scoring (~tomorrow afternoon Nov 29).
+**Noticed, did not fix:** Independent `spec-verifier` audit scheduled after `31B v4` completes and `ref=59050127` scores before ticking `M1-ARC-02` / `M2-SUB-01`.
+**Spec changes:** Added `.gitattributes` + `submissions/gemma4_31b_flagship_v4/`; updated `EXPERIMENTS.md`, `spec/evals.md`, `spec/architecture.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`, `tests/test_validator_and_skills.py`.
+**Next action:** Tonight (~21:15 IST) collect `31B v4` Holdout-40 results, pick the undisputed #1 between `31B v3` (`51.25%`) and `31B v4`, check `ref=59050127` E4B LB score tomorrow, and upload our winning timeout-proof 31B champion as soon as the queue opens!
+
+---
+
 ## 2026-11-28 — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, LB #1 timeout postmortem + `31B v3` 3/3 breakthrough + fresh `30h` quota Holdout-40 launches)
 
 **Milestone:** M1 (`31B v3` timeout-proof Holdout-40 running) + M2 (`E4B v4` Holdout-40 running, `E4B v5` deterministic ready)

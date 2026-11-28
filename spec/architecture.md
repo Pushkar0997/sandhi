@@ -22,7 +22,8 @@ sandhi/
 ├── submissions/                ← Declarative ADK submission profiles (one dir per track/experiment)
 │   ├── gemma4_31b_flagship/    ← Track 1 ($65k Main) v0 baseline: 31B model + sandhi-core stdlib skills (47.5% H40; timed out on LB >12h)
 │   ├── gemma4_31b_flagship_v2/ ← Track 1 ($65k Main) fast flat 6-tool: think=1280, 4.5m cap, 34 calls, /tmp heredocs (2/3 sanity3)
-│   ├── gemma4_31b_flagship_v3/ ← Track 1 ($65k Main) 2-stage SequentialAgent: Solver (think=1024) -> 20s Fast-Submit Auditor (3/3 sanity3!)
+│   ├── gemma4_31b_flagship_v3/ ← Track 1 ($65k Main) 2-stage SequentialAgent: Solver (think=1024) -> 20s Fast-Submit Auditor (51.25% H40, 14/14 requests!)
+│   ├── gemma4_31b_flagship_v4/ ← Track 1 ($65k Main) anti-paralysis 2-stage: Solver (think=768, max 1 pre-edit repro, edit <= Call 8) -> Fast-Submit Auditor, 4.3m cap
 │   ├── gemma4_e4b_edge/        ← Track 2 ($10k Bonus) v1 baseline: E4B calibrated low-think (13.75% H40)
 │   ├── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver->verifier (18.75% H40, 0 timeouts)
 │   ├── gemma4_e4b_edge_v3/     ← Track 2 ($10k Bonus) v3 ablation: TDD repro-first + /tmp/apply_fix.py fallback (38% edit err)

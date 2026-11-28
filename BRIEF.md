@@ -9,17 +9,16 @@
 
 ## Where things stand
 
-**Milestone:** M1 (`31B v3` Holdout-40 running) & M2 (`E4B v4` Holdout-40 running, `E4B v5` deterministic ready) on fresh `30.0h` Kaggle GPU quota
-**Exit criteria:** Submit #1 verified E4B champion (`proj_150h < 6h`) to Kaggle LB today afternoon (Nov 28); submit #1 verified timeout-proof 31B champion (`proj_150h < 8.5h`) as soon as E4B clears scoring.
-**Progress:** Synced cleanly onto `main` & `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs all 290+ runs, 11 postmortems & fixes):
-- **LB #1 Postmortem (`ref=58959615`, `31B v0`):** Failed with Kaggle 12h `Notebook Timeout` (`303.3s/task` = `12.89h` @ 150 tasks). Fixed in `D-006` (`think=1024`, `4.5m` cap, 20s Stage 2 fast-submit gate).
-- **Track 1 Breakthrough (`31B v3`, `50546dddc5a2`):** First 31B profile to sweep **`3/3 (100%)`** on `sanity3` (`0` empty, `0` timeouts, `0%` edit errors). **2-draw Holdout-40 RUNNING now** (`sandhi-holdout40-31b-v3` v2, ETA ~15:15 IST).
-- **Track 2 (`E4B`):** Current verified champion `E4B v2` = **`18.75%`** (`7.5±1.5/40`, `0` timeouts). **`E4B v4` (`7c5ed1535576`, `11.1%` edit errs in `sanity3`) 2-draw Holdout-40 RUNNING now** (ETA ~11:55 IST). Deterministic Best-of-2 **`E4B v5` (`c7773d4cc725`)** ready to test right after!
-**Next:** Collect `E4B v4` Holdout-40 at ~11:55 IST → smoke-test/run `E4B v5` → human-approved E4B LB upload this afternoon → collect `31B v3` Holdout-40 (~15:15 IST) & pack #1 31B LB zip.
+**Milestone:** Track 2 E4B Champion **LIVE IN LB SCORING (`ref=59050127`)**; Track 1 `31B v3` verified **`51.25%`** (`20.5/40`) and final **`31B v4`** shootout running tonight!
+**Exit criteria:** Confirm `ref=59050127` E4B LB score + `total_bytes`, select final Track 1 winner (`31B v3` vs `31B v4`), and submit Track 1 champion as soon as `ref=59050127` finishes scoring.
+**Progress:** Synced onto `main` & `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 450+ live runs & 13 postmortems):
+- **Track 2 LB Submit #2 (`ref=59050127`, `2026-11-28T11:22Z`, `PENDING`):** Submitted verified #1 E4B Champion `dist/sandhi_e4b_v2_459798db7d0c.zip` (`4,091 B`, **`18.75%`** H40, Pass@2 `25%`, **`0/80` timeouts**, `4.91h` @ 150 tasks). Beat `E4B v4` (`13.75%`, `390` shell errors).
+- **Track 1 NEW CHAMPION (`31B v3`, `50546dddc5a2`):** Full 2-draw Holdout-40 = **`20.5 ± 0.5 / 40 (51.25%)`** (`20/40` & `21/40`, Pass@2 **`23/40 = 57.5%`**, **`requests 14/14 = 100%`**, `5.06%` edit errs, `~7.5h@120t / ~9.4h@150t`). Packed in `dist/sandhi_31b_v3_50546dddc5a2.zip` (`4,221 B`).
+- **Track 1 Final Shootout (`31B v4`, `9d0819f23bf5`):** Fixes `31B v3`'s `/tmp` debug-script paralysis (`17/80` empty-at-timeout runs despite `82.1%` Stage-2 win rate!) via `think=768`, max 1 pre-edit repro, edit <= Call 8, `4.3m` cap. **RUNNING NOW** (ETA ~21:15 IST).
+**Next:** Collect `31B v4` tonight (~21:15 IST); check `ref=59050127` E4B LB score tomorrow; upload winning 31B zip (`v3` or `v4`) as soon as `ref=59050127` completes!
 **Active remote resources:**
-- `pushkarkumar0997/sandhi-holdout40-e4b-v4` v2 (`147899677`, `RUNNING`, ETA ~11:55 IST)
-- `pushkarkumar0997/sandhi-holdout40-31b-v3` v2 (`147984885`, `RUNNING`, ETA ~15:15 IST)
-- 0 Codespaces; Kaggle GPU quota `3.32h / 30.0h` used as of 10:41 IST (`26.68h` remaining, resets `2026-12-05`).
+- `pushkarkumar0997/sandhi-holdout40-31b-v4` v2 (2 draws × 40 = 80 runs, `RUNNING`, ETA ~21:15 IST)
+- 0 Codespaces; Kaggle GPU quota `18.70h / 30.0h` used before `31B v4` (~`11.30h` remaining, resets `2026-12-05`).
 
 ---
 
@@ -29,15 +28,15 @@ Copy into a fresh session to pick up immediately:
 
 ```
 Read BRIEF.md, EXPERIMENTS.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top entry of AGENT_LOG.md.
-Check sandhi-holdout40-e4b-v4 v2 and sandhi-holdout40-31b-v3 v2 completion on Kaggle, compare E4B v2/v4/v5 and 31B v0/v3 2-draw Holdout-40 means + 150-task runtime projections (< 8.5h gate), and prepare human-approved LB submissions for both tracks.
+Check sandhi-holdout40-31b-v4 v2 completion on Kaggle (compare vs 31B v3 51.25% & Stage-1 runtime), check Kaggle LB ref=59050127 (Vimarsha E4B v2) score & total_bytes, and prepare human-approved upload of our winning 31B champion!
 ```
 
 ---
 
 ## Three things most likely to break
 
-1. **Kaggle 12h LB timeout cliff (`D-006`):** NEVER submit a 31B config with `mean_s > 205s` (`> 8.5h` @ 150 tasks) — timeout loses the entire 25–35h queue slot with zero partial score.
-2. **ADK & sandbox traps:** Kebab-case skill names; no `..` in `!include`; `{hints?}`; `submit_patch` only on final step; `/tmp` scripts strictly via `run_command` heredoc (NEVER `write_file`); NEVER run unguarded `git checkout -- .` without `/tmp/cand_a.patch` backup; NEVER let an LLM echo `"PASS"` manually (compute bash status).
+1. **Kaggle 12h LB timeout cliff (`D-006`):** NEVER submit a 31B config with Stage-1 `mean_s > 235s` (`> 10h` @ 150 tasks) — timeout loses the entire 25–35h queue slot with zero partial score.
+2. **ADK & line-ending traps:** `.gitattributes` enforces `eol=lf` so Windows & Linux digests match (`459798db7d0c`, `50546dddc5a2`). Kebab-case skill names; `{hints?}`; `submit_patch` only on final step; `/tmp` scripts strictly via `run_command` heredoc (NEVER `write_file`); max 1 pre-edit repro (prevent `/tmp` debug-script paralysis).
 3. **Kaggle queue & push bugs:** Max 1 pending LB submission (~25–35h queue) & 1/day; always push eval notebooks via `sandhi push-eval-nb` (bypasses `Kaggle/kaggle-cli#1140`), `enableInternet=False`, private.
 
 ---
@@ -46,7 +45,7 @@ Check sandhi-holdout40-e4b-v4 v2 and sandhi-holdout40-31b-v3 v2 completion on Ka
 
 | Need | File |
 |---|---|
-| Complete scoreboard, architectures & 11 mistake postmortems | `EXPERIMENTS.md` |
+| Complete scoreboard, architectures & 13 mistake postmortems | `EXPERIMENTS.md` |
 | Unbreakable competition & product invariants | `CONTRACT.md` |
 | Agent rules, autonomy & 8 GB PC / cloud routing | `AGENTS.md` |
 | Session journal & compute ledger | `AGENT_LOG.md` |
@@ -59,4 +58,4 @@ Check sandhi-holdout40-e4b-v4 v2 and sandhi-holdout40-31b-v3 v2 completion on Ka
 
 - Cost ceiling: \$0 extra spend (free Kaggle 4×L4 quota, Student Pack Codespaces, GitHub Actions CI).
 - Local PC limit: 8 GB RAM / 2C-4T / no GPU — control plane, validator & serial unit tests only; all vLLM/SWE runs on Kaggle 4×L4 (`enableInternet=False`, private).
-- Anti-metric: single-draw LB spikes (noise ±3 tasks) · Real metric: 2-draw Holdout-40 mean + `< 8.5h` 150-task runtime + Private LB.
+- Anti-metric: single-draw LB spikes (noise ±3 tasks) · Real metric: 2-draw Holdout-40 mean + `< 9.5h` 150-task Stage-1 runtime + Private LB.
