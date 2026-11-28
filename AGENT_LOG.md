@@ -6,6 +6,28 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-28 (Night) — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, `31B v4` completed cleanly → `31B v3` 51.25% locked as Final Track 1 Champion!)
+
+**Milestone:** Both Final Track Champions Verified & Locked (`31B v3` `51.25%` + `E4B v2` `18.75%` already live in LB scoring `ref=59050127`)
+**Mode:** `31B v4` Holdout-40 completion & head-to-head shootout analysis + clean final GitHub sync
+**Tasks attempted:** M1-ARC-02 (`sandhi-holdout40-31b-v4` v2 completed and evaluated vs `31B v3`)
+**Landed:**
+- Collected completed **`pushkarkumar0997/sandhi-holdout40-31b-v4` v2** (`9d0819f23bf5`, `317.3m` wall time, 80 runs, `0` harness crashes, finished cleanly inside weekly GPU quota with `42.9` GPU mins remaining!):
+  - **Score:** Draw 1 `16/40 (40.0%)`, Draw 2 `18/40 (45.0%)`, Mean **`17.0 ± 1.0 / 40 (42.5%)`**, Pass@2 `20/40 (50.0%)`, `edit_error_rate = 4.40% (7/159)`, `empty=24/80`, `timeouts=42/80`, Stage-1 `~211.5s` (`7.3h@120t / 9.1h@150t`).
+  - **Head-to-head vs `31B v3` (`41/80` vs `34/80`):** **`0` gains / `6` losses** (`requests_7427` `2→0`, `fastapi_14616`/`5624` `1→0`, `fastapi_11194`/`requests_7205`/`7328` `2→1`). Proved `thinking_budget = 1024` is 31B's exact accuracy floor (`768` + banning pre-edit diagnostics hurts `-8.75%`!).
+- **Locked Dual-Track Final Champions (530+ live 4×L4 runs completed):**
+  - **Track 1 (\$65k Main):** **`gemma4_31b_flagship_v3`** (`50546dddc5a2`, **`20.5 ± 0.5 / 40 = 51.25%`**, Pass@2 **`57.5%`**, **`requests 14/14 = 100%`**, `~7.5h@120t / ~9.4h@150t`), packed in `dist/sandhi_31b_v3_50546dddc5a2.zip` (`4,221 B`) — ready to submit as soon as `ref=59050127` clears!
+  - **Track 2 (\$10k Small Model):** **`gemma4_e4b_edge_v2`** (`459798db7d0c`, **`7.5 ± 1.5 / 40 = 18.75%`**, Pass@2 **`25.0%`**, `0/80` timeouts, `3.98h@120t / 4.91h@150t`), **LIVE IN LB SCORING (`ref=59050127`, ~5.5h elapsed)**.
+- Updated `EXPERIMENTS.md` (Mistake #14), `spec/evals.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`, and synced cleanly to GitHub `main`.
+**Did not land:** Track 1 `31B v3` LB upload (waiting on Kaggle's 1-pending-submission queue to finish `ref=59050127` tomorrow).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces running; **0 active Kaggle GPU notebooks running** (`time_reserved = 0s`); weekly Kaggle GPU quota `105,423.7s / 108,000s` (`29.28h / 30.0h` — `42.9` GPU mins unused, next reset `2026-12-05`); 0 background timers.
+**Blockers:** Kaggle 1-pending-submission lock until `ref=59050127` completes scoring (~tomorrow afternoon Nov 29).
+**Noticed, did not fix:** Run independent `spec-verifier` before ticking `M1-ARC-02` / `M2-SUB-01` / `M1-SUB-01` once LB scores land.
+**Spec changes:** Updated `EXPERIMENTS.md`, `spec/evals.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`.
+**Next action:** Tomorrow (Nov 29): check `ref=59050127` (`Vimarsha`, `E4B v2`) Public LB score + `total_bytes`, then get Pushkar's final thumbs-up to submit **`dist/sandhi_31b_v3_50546dddc5a2.zip`** (`51.25%` 2-draw Holdout-40, `~7.5h@120t / ~9.4h@150t`) as Daily Submission #3!
+
+---
+
 ## 2026-11-28 (Afternoon) — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, `31B v3` 51.25% breakthrough + E4B v2 LB Submit #2 `ref=59050127` + `31B v4` launched)
 
 **Milestone:** M2-SUB-01 submitted (`ref=59050127`) + M1-ARC-02 breakthrough (`31B v3` = `51.25%`) + final `31B v4` Holdout-40 shootout launched

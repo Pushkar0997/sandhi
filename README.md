@@ -10,9 +10,9 @@ In Panini's *Ashtadhyayi* (the world's oldest formal generative grammar), **Sand
 
 1. **Competition Sprint (Deadline: Dec 2, 2026 23:59 UTC):**
    Compete in [Google - The Gemma 4 Developer Agent Competition](https://www.kaggle.com/competitions/gemma-4-developer-agent) across **both** final submission slots:
-   - **Slot 1 — Main Prize (\$65,000):** `gemma-4-31b-it-qat-w4a16-ct` — **`v3` 2-stage fresh-context architecture (`submissions/gemma4_31b_flagship_v3/`)** scored **`20.5 ± 0.5 / 40 (51.25%)`** on 2-draw Holdout-40 (`20/40` & `21/40`, Pass@2 **`23/40 = 57.5%`**, **`14/14 = 100%` on `requests`**, `5.06%` edit error rate, `~7.5h@120t / ~9.4h@150t` — beating `v0`'s `47.5%` while staying safely under Kaggle's 12h wall!); anti-paralysis **`v4`** (`submissions/gemma4_31b_flagship_v4/`) is running our final 2-draw shootout tonight.
+   - **Slot 1 — Main Prize (\$65,000):** `gemma-4-31b-it-qat-w4a16-ct` — **`v3` 2-stage fresh-context architecture (`submissions/gemma4_31b_flagship_v3/`)** is our locked Track 1 Champion at **`20.5 ± 0.5 / 40 (51.25%)`** on 2-draw Holdout-40 (`20/40` & `21/40`, Pass@2 **`23/40 = 57.5%`**, **`14/14 = 100%` on `requests`**, `5.06%` edit error rate, Stage-1 `~7.5h@120t / ~9.4h@150t` — beating both `v0` `47.5%` and `v4` `42.5%`!).
    - **Slot 2 — Small Model Bonus (\$10,000):** `gemma-4-e4b-it-qat-w4a16-ct` — **`v2` 2-stage `SequentialAgent` (`submissions/gemma4_e4b_edge_v2/`)** jumped **`+36.4%`** over `v1` & `v4` (`13.75% → 18.75%`, Pass@2 `25.0%`, `0/80` timeouts, `proj_150h = 4.91h`) and is **LIVE ON KAGGLE LB (`ref=59050127`)**!
-   - **Full Scoreboard, Architectures & 11 Mistake Postmortems:** See **[`EXPERIMENTS.md`](EXPERIMENTS.md)**.
+   - **Full Scoreboard, Architectures & 14 Mistake Postmortems:** See **[`EXPERIMENTS.md`](EXPERIMENTS.md)**.
 2. **Reusable, Commercializable Product (Post-Competition):**
    An Apache 2.0 open-core **air-gapped / local-first SWE agent runtime** for enterprises, research labs, and developers running open-weight models on consumer or single-node GPUs:
    - Portable declarative agent profiles (`agent.yaml` + `sub_agents/` + `skills/`) compatible with Google ADK, vLLM, and Ollama
