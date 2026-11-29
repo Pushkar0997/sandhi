@@ -9,35 +9,35 @@
 
 ## Where things stand
 
-**Milestone:** Both Final Track Champions **VERIFIED & LOCKED** (530+ live 4×L4 runs); Track 2 E4B **LIVE IN LB SCORING (`ref=59050127`)**; Track 1 **`31B v3`** packed and queued for immediate upload next!
-**Exit criteria:** Confirm `ref=59050127` E4B LB score + `total_bytes`, upload verified `dist/sandhi_31b_v3_50546dddc5a2.zip` (`51.25%`), and lock both final submission slots (`1× 31B + 1× E4B`) before `2026-12-02 20:00 UTC`.
-**Progress:** Synced onto `main` & `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs all 14 postmortems & 530+ live runs):
-- **Track 2 Champion — LIVE ON LB (`ref=59050127`, `E4B v2`, `459798db7d0c`):** **`7.5 ± 1.5 / 40 (18.75%)`** (Pass@2 **`25.0%`**, `0/80` timeouts, `3.98h@120t / 4.91h@150t`). Beat `v1` (`13.75%`), `v3` (`17.5%`), `v4` (`13.75%`).
-- **Track 1 Champion — PACKED & READY (`31B v3`, `50546dddc5a2`):** **`20.5 ± 0.5 / 40 (51.25%)`** (`20/40` & `21/40`, Pass@2 **`23/40 = 57.5%`**, **`requests 14/14 = 100%`**, `5.06%` edit errs, Stage-1 `~7.5h@120t / ~9.4h@150t`). Beat `v0` (`47.5%`) and crushed `v4` (`17.0/40 = 42.5%`, `0` gains / `6` losses — proved `think=1024` is 31B's exact accuracy floor!). Packed at `dist/sandhi_31b_v3_50546dddc5a2.zip` (`4,221 B`).
-**Next:** Tomorrow (Nov 29): check `ref=59050127` E4B LB score & `total_bytes`, then upload `dist/sandhi_31b_v3_50546dddc5a2.zip` on Pushkar's go-ahead as soon as `ref=59050127` finishes scoring!
+**Milestone:** **Track 1 Flagship `31B v3` LIVE IN LB SCORING (`ref=59112123`)**; Track 2 `E4B v2` scored cleanly (`ref=59050127` = `0.06`, `119 KB`). ~79h (~1 final cycle left after `59112123`) before `2026-12-02 23:59 UTC`!
+**Exit criteria:** Confirm `ref=59112123` (`31B v3`) Public LB score + `total_bytes`, decide final Dec 1 submission (Cycle 2), and select both Final Submissions (`1× best 31B + 1× best E4B`) before `2026-12-02 20:00 UTC`.
+**Progress:** Synced onto `main` & `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 530+ live 4×L4 runs & 14 postmortems):
+- **Track 1 Champion — LIVE ON LB (`ref=59112123`, `2026-11-29T16:15Z`, `PENDING`):** `dist/sandhi_31b_v3_50546dddc5a2.zip` (`50546dddc5a2`, `4,221 B`, pure LF). Holdout-40 **`51.25%`** (`20.5±0.5/40`, **`40.9%` non-`requests` unseen repos**, `5.06%` edit errs, `max_output_tokens=8192` immune to `M01`, zero graph tools immune to `M09`, `4.5m` cap worst-case `9.67h < 12h`).
+- **Track 2 Scored (`ref=59050127`, `COMPLETE`, `0.06`, `total_bytes=119090`):** `E4B v2` (`459798db7d0c`) ran cleanly (~28h) with zero crashes/timeouts (`0.06` matches its `9.1%` non-`requests` H40 rate minus vLLM `M08` edit-parser & harness defects `M26/M28/M29`; Small Model LB #1 is `0.12`).
+**Next:** Check `ref=59112123` (`31B v3`) score around **Nov 30 night / Dec 1 morning**; then decide Cycle 2 (either 31B refinement/reroll OR `M08`-immune shell-only E4B shot) and lock both final slots on Kaggle!
 **Active remote resources:**
 - **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers (`time_reserved = 0s`).
-- Weekly Kaggle GPU quota: `105,423.7s / 108,000s` (`29.28h / 30.0h`, `42.9` GPU mins unused, resets `2026-12-05`).
-- Pending Kaggle LB submission: `ref=59050127` (`Vimarsha`, `E4B v2`, queued `2026-11-28T11:22:44Z`).
+- Weekly Kaggle GPU quota: `105,423.7s / 108,000s` (`29.28h / 30.0h`, `42.9` GPU mins reserve, resets `2026-12-05`).
+- Pending Kaggle LB submission: **`ref=59112123`** (`Vimarsha`, `31B v3`, queued `2026-11-29T16:15:39Z`).
 
 ---
 
 ## Prompt for the next session
 
-Copy into a fresh session tomorrow:
+Copy into a fresh session when `ref=59112123` finishes:
 
 ```
 Read BRIEF.md, EXPERIMENTS.md, AGENTS.md, CONTRACT.md, spec/evals.md, spec/tasks.md, and top entry of AGENT_LOG.md.
-Check Kaggle LB ref=59050127 (Vimarsha E4B v2) score & total_bytes. Once it completes, verify dist/sandhi_31b_v3_50546dddc5a2.zip (51.25% H40, 14/14 requests, ~7.5h@120t / ~9.4h@150t) and ask Pushkar for go-ahead to upload it as our Track 1 Flagship LB submission!
+Check Kaggle LB ref=59112123 (Vimarsha 31B v3) public_score and total_bytes. Decide our final Dec 1 submission slot (Cycle 2 — 31B improvement/reroll vs M08-immune E4B shot using our 42.9 GPU mins reserve for sanity3) and ensure both final submission slots (1x 31B + 1x E4B) are selected before 2026-12-02 20:00 UTC.
 ```
 
 ---
 
 ## Three things most likely to break
 
-1. **Kaggle 12h LB timeout cliff (`D-006`):** NEVER submit a 31B config with Stage-1 `mean_s > 235s` (`> 10h` @ 150 tasks) — timeout loses the entire 25–35h queue slot with zero partial score.
-2. **ADK & line-ending traps:** `.gitattributes` enforces `eol=lf` so Windows & Linux digests match (`459798db7d0c`, `50546dddc5a2`). Kebab-case skill names; `{hints?}`; `submit_patch` only on final step; `/tmp` scripts strictly via `run_command` heredoc (NEVER `write_file`).
-3. **Kaggle queue & final selection:** Max 1 pending LB submission (~25–35h queue) & 1/day; cannot select a pending submission — ensure BOTH final slots (`1× 31B v3 + 1× E4B v2`) finish scoring and are explicitly selected before `2026-12-02 20:00 UTC`.
+1. **Kaggle 12h LB timeout cliff & 28–35h queue:** Never exceed `max_time_minutes: 4.5–5.5` on 31B; NEVER leave our final submission un-queued past Dec 1 morning (you cannot select a pending submission!).
+2. **Confirmed Kaggle harness defects (`Topic 762765`):** `M01` (keep `max_output_tokens <= 8192`), `M08` (vLLM `gemma4_tool_parser` fragments complex `edit_file` → provide `/tmp/apply_fix.py` shell fallback), `M09` (do NOT declare `get_code_subgraph`), `M14` (never edit `tests/` or runner configs).
+3. **Final submission selection:** Explicitly select **1× best 31B + 1× best E4B** (max 2 final slots) on Kaggle before `2026-12-02 23:59 UTC` (`2026-12-03 05:29 IST`) — required to stay eligible for BOTH \$65k Main and \$10k Small Model prizes!
 
 ---
 
@@ -58,4 +58,4 @@ Check Kaggle LB ref=59050127 (Vimarsha E4B v2) score & total_bytes. Once it comp
 
 - Cost ceiling: \$0 extra spend (free Kaggle 4×L4 quota, Student Pack Codespaces, GitHub Actions CI).
 - Local PC limit: 8 GB RAM / 2C-4T / no GPU — control plane, validator & serial unit tests only; all vLLM/SWE runs on Kaggle 4×L4 (`enableInternet=False`, private).
-- Anti-metric: single-draw LB spikes (noise ±3 tasks) · Real metric: 2-draw Holdout-40 mean + `< 9.5h` 150-task Stage-1 runtime + Private LB.
+- Anti-metric: single-draw LB spikes (noise ±3 tasks) · Real metric: 2-draw Holdout-40 non-`requests` unseen-repo mean + `< 10h` worst-case runtime + Private LB.

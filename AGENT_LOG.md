@@ -6,6 +6,26 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-29 — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, E4B LB `0.06` postmortem + Track 1 `31B v3` LB Submit #3 `ref=59112123`)
+
+**Milestone:** Track 2 E4B scored cleanly (`ref=59050127` = `0.06`, `119 KB`) + **Track 1 Flagship `31B v3` SUBMITTED LIVE (`ref=59112123`)**
+**Mode:** E4B Public LB diagnosis (`Topic 762765` harness audit + 1,612-team Small Model LB check) + 10-point defect audit + human-approved `31B v3` upload
+**Tasks attempted:** M2-SUB-01 (scored `0.06`, `total_bytes=119090`), M1-SUB-01 (submitted `dist/sandhi_31b_v3_50546dddc5a2.zip` as `ref=59112123`)
+**Landed:**
+- Checked `ref=59050127` (`Vimarsha`, `E4B v2`): **`status=COMPLETE`, `public_score=0.06`, `total_bytes=119090` (`119 KB`)** — clean full run with zero crashes/timeouts (~28h turnaround).
+- Audited live Small Model Leaderboard (`1,612` teams: `#1–#2` at `0.12`, `38` at `0.10`, `208` at `0.08`, `458` at `0.06`) and today's official wheel-level audit (`Topic 762765`): diagnosed `18.75% → 0.06` drop via (1) `psf/requests` (`64.3%`) absent from hidden repos (`E4B v2` non-`requests` rate was `9.1%`), (2) `51%` `edit_file` error rate amplified by confirmed `vllm 0.19.1` `gemma4_tool_parser` bug (`M08`), (3) `±2–3` task variance on 58 public tasks, and (4) server-side test defects (`M26/M28/M29`).
+- Audited **`gemma4_31b_flagship_v3` (`50546dddc5a2`)** against all 10 newly published harness defects (`M01`, `M08`, `M09`, `M10`, `M14`, `M15`, `Topic 762571` 6m timeout cliff, `ParallelAgent`/LoRA bugs): confirmed **10/10 immunity/mitigation** (`max_output_tokens=8192`, `4.5m` cap worst-case `9.67h < 12h`, zero graph tools, `/tmp/apply_fix.py` fallback, `5.06%` edit error rate, **`40.9%` non-`requests` unseen-repo solve rate = 4.5× E4B**).
+- **Submitted Kaggle LB #3 (`M1-SUB-01`, human-approved):** Uploaded verified pure-LF `dist/sandhi_31b_v3_50546dddc5a2.zip` (`4,221 B`) for Team **Vimarsha** → **`ref=59112123`** (`2026-11-29T16:15:39Z`, `PENDING` scoring, expected completion Dec 1 morning — leaving 1 final submission cycle on Dec 1 before `2026-12-02 23:59 UTC`!).
+- Synced `EXPERIMENTS.md`, `spec/evals.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md` to GitHub `main`.
+**Did not land:** `ref=59112123` Public LB score (currently scoring in Kaggle queue); final Dec 1 submission decision (awaits `59112123` score).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces; 0 running Kaggle GPU notebooks (`time_reserved=0s`); weekly Kaggle GPU quota `29.28h / 30.0h` (`42.9` GPU mins reserve); **1 pending Kaggle LB submission** (`ref=59112123`, `0s` personal quota).
+**Blockers:** Kaggle 1-pending-submission queue (~28–35h) holds final Cycle 2 submission until `ref=59112123` completes (~Dec 1 morning).
+**Noticed, did not fix:** For our final Dec 1 submission slot (if `31B v3` scores high enough to lock Slot 1, OR if we want a stronger E4B shot for Slot 2), consider testing a lean **shell-only / zero-`edit_file` E4B** (`M08` bypass, `Topic 762498`) or 31B variance re-roll using our remaining `42.9` GPU mins for a quick `sanity3` check!
+**Spec changes:** Updated `EXPERIMENTS.md`, `spec/evals.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`.
+**Next action:** Monitor `ref=59112123` (`31B v3`) through Nov 30 / Dec 1 morning; verify `public_score` + `total_bytes`, decide our final Dec 1 submission slot (Cycle 2), and lock both Final Submission checkboxes (`1× 31B + 1× E4B`) well before `2026-12-02 20:00 UTC`.
+
+---
+
 ## 2026-11-28 (Night) — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, `31B v4` completed cleanly → `31B v3` 51.25% locked as Final Track 1 Champion!)
 
 **Milestone:** Both Final Track Champions Verified & Locked (`31B v3` `51.25%` + `E4B v2` `18.75%` already live in LB scoring `ref=59050127`)
