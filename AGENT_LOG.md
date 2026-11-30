@@ -6,6 +6,25 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-11-30 — Gemini 4 / Antigravity — M1 (`main` & `feat/m0-eval-01-holdout-harness`, `ref=59112123` `0.13` diagnosis + `31B v5` `3/3` `sanity3` sweep!)
+
+**Milestone:** M1 (`31B v5` verified `3/3 (100%)` on `sanity3` v17, packed & ready for Nov 30 LB submission!)
+**Mode:** `31B v3` LB `0.13` (`72 KB`) forensics + `31B v5` build & final `sanity3` verification (`99.8%` weekly GPU quota utilized cleanly!)
+**Tasks attempted:** M1-SUB-01 (`ref=59112123` scored `0.13`), M1-ARC-02 (`gemma4_31b_flagship_v5` built, validated & `sanity3`-verified)
+**Landed:**
+- Collected `ref=59112123` (`Vimarsha`, `31B v3`): **`status=COMPLETE`, `public_score=0.13`, `total_bytes=72071` (`72 KB`)** in ~13.5h turnaround. Diagnosed low `72 KB` output vs `85–115 KB` normal via `4.5m`/`think=1024` starvation on unseen hidden repos + public notebook cross-check (`dheerajpiduru`, `flexonafft`, `bliverrigpdoge`, `coltondowning`: `max_tool_calls=28` + `6.5–8m` + `think=2560–4096` + lean 6-tool single agent).
+- Built, validated (`0` errors/warnings, digest `1f958ed889d7`), added to CI unit tests (`15/15` across all 10 profiles), and packed **`submissions/gemma4_31b_flagship_v5/`** (`dist/sandhi_31b_v5_1f958ed889d7.zip`, `3,044 B`, pure LF): lean single-agent 6-tool (`M09`-immune), `max_tool_calls=28`, `max_time_minutes=6.5`, `max_turns=36`, `timeout_seconds=180`, `thinking_budget=2560`, `max_output_tokens=8192` (`M01`-immune), Call-10 edit gate, `/tmp/apply_fix.py` fallback against `M08`, ignore broken tests/missing Container A packages.
+- Ran **`sandhi-sanity3-eval` v17** (`19.4m`, final `39.5` GPU mins): **`3 / 3 (100.0%!)`** (`fastapi_11194` `216.3s` / 26 calls, `rich_2725` `141.7s` / 12 calls, `httpx_3672` `342.7s` / 28 calls), **`3/3` explicit `submit_patch`**, **`0` empty**, **`0` timeouts**, only `3` total tool errors, **`mean_s=233.6s` (`proj_120_h=8.04h`!)**.
+- Synced `EXPERIMENTS.md` (#15), `spec/evals.md`, `spec/architecture.md`, `BRIEF.md`, `AGENT_LOG.md` to GitHub `main`.
+**Did not land:** Nov 30 LB submission upload — awaiting Pushkar's explicit approval on `dist/sandhi_31b_v5_1f958ed889d7.zip`.
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces; **0 active Kaggle GPU notebooks** (`time_reserved=0s`); weekly Kaggle GPU quota `107,792.8s / 108,000s` (`29.94h / 30.0h` = `99.8%` clean utilization, zero cutoffs, resets `2026-12-05`); 0 pending LB submissions (slot OPEN for Nov 30!).
+**Blockers:** None — awaiting human go-ahead to upload `dist/sandhi_31b_v5_1f958ed889d7.zip`.
+**Noticed, did not fix:** With ~13–15h queue turnarounds and ~65h left before `2026-12-02 23:59 UTC`, submitting `31B v5` today (Nov 30) still leaves Dec 1 and Dec 2 morning open for a variance reroll or upgraded E4B shot!
+**Spec changes:** Added `submissions/gemma4_31b_flagship_v5/`; updated `EXPERIMENTS.md`, `spec/evals.md`, `spec/architecture.md`, `BRIEF.md`, `AGENT_LOG.md`, `tests/test_validator_and_skills.py`.
+**Next action:** On Pushkar's explicit go-ahead, upload `dist/sandhi_31b_v5_1f958ed889d7.zip` (`1f958ed889d7`) for today's Nov 30 LB slot!
+
+---
+
 ## 2026-11-29 — Gemini 4 / Antigravity — M1/M2 (`main` & `feat/m0-eval-01-holdout-harness`, E4B LB `0.06` postmortem + Track 1 `31B v3` LB Submit #3 `ref=59112123`)
 
 **Milestone:** Track 2 E4B scored cleanly (`ref=59050127` = `0.06`, `119 KB`) + **Track 1 Flagship `31B v3` SUBMITTED LIVE (`ref=59112123`)**
