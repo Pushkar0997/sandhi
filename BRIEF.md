@@ -9,15 +9,16 @@
 
 ## Where things stand
 
-**Milestone:** **`31B v5` (`1f958ed889d7`) SWEPT `sanity3` `3/3 (100%!)`** (`3/3` explicit `submit_patch`, `8.04h @ 120t`) — **READY FOR NOV 30 LB UPLOAD!** (~65h & 3 daily slots left!)
-**Exit criteria:** Upload `dist/sandhi_31b_v5_1f958ed889d7.zip` on Pushkar's go-ahead today (Nov 30), track score (~14–20h), use Dec 1–2 for final 31B/E4B slots, and select 2 finals (`1× best 31B + 1× best E4B`) before `2026-12-02 20:00 UTC`.
+**Milestone:** **`31B v5` (`1f958ed889d7`) LIVE IN LB SCORING (`ref=59144087`)** — swept `sanity3` `3/3 (100%!)` (`3/3` explicit `submit_patch`, `8.04h @ 120t`); Dec 1 & Dec 2 slots still open!
+**Exit criteria:** Confirm `ref=59144087` (`31B v5`) LB score & `total_bytes` (~overnight Nov 30 / Dec 1 morning), use Dec 1–2 slots for final optimization (31B reroll or lean 28-call E4B), and lock 2 finals (`1× best 31B + 1× best E4B`) before `2026-12-02 20:00 UTC`.
 **Progress:** Synced onto `main` & `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 535+ live 4×L4 runs & 15 postmortems):
 - **LB #3 Completed (`ref=59112123`, `31B v3`, `0.13`, `72 KB`, ~13.5h):** Zero crash/timeout, but `72 KB` output exposed `4.5m`/`think=1024` starvation on unseen hidden repos.
 - **NEW TRACK 1 CANDIDATE (`31B v5`, `1f958ed889d7`):** Lean 6-tool single agent (`28` calls, `6.5m` cap, `36` turns, `think=2560`, `max_out=8192`). **`sanity3` v17 = `3/3 (100%!)`** (`fastapi_11194` 216s, `rich_2725` 142s/12 calls, `httpx_3672` 343s/28 calls; `3/3` explicit `submit_patch`, `0` empty, `0` timeouts, `proj_120_h=8.04h`!). Packed at `dist/sandhi_31b_v5_1f958ed889d7.zip` (`3,044 B`).
 - **LB #2 Scored (`ref=59050127`, `E4B v2`, `0.06`, `119 KB`):** Clean baseline on Small Model LB.
 **Next:** Get Pushkar's approval to submit `dist/sandhi_31b_v5_1f958ed889d7.zip` right now (Nov 30 slot — queue is fast at ~14h!).
 **Active remote resources:**
-- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers, **0 pending LB submissions** (Nov 30 slot OPEN!).
+- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers.
+- **1 pending Kaggle LB submission:** **`ref=59144087`** (`Vimarsha`, `31B v5`, queued `2026-11-30T06:48:15Z`, `3,044 B`).
 - Weekly Kaggle GPU quota: `107,792.8s / 108,000s` (`29.94h / 30.0h` — `99.8%` clean utilization, resets `2026-12-05`).
 
 ---
