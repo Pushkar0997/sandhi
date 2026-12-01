@@ -6,6 +6,25 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-12-01 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, `31B v5` LB `0.15` `104.8 KB` + `E4B v6` LB Submit #5 `ref=59212312`)
+
+**Milestone:** Final 33-hour sprint — Main Track `31B v5` scored cleanly (`0.15`, `104.8 KB`) + **Small Model `E4B v6` SUBMITTED LIVE (`ref=59212312`)**
+**Mode:** `ref=59144087` verification + lean single-agent `E4B v6` build, offline validation & human-approved LB upload + critical final-selection safeguard
+**Tasks attempted:** M1-SUB-01 (`ref=59144087` scored `0.15`, `104.8 KB`), M2-SUB-01 (`gemma4_e4b_edge_v6` built, validated & submitted as `ref=59212312`)
+**Landed:**
+- Verified `ref=59144087` (`Vimarsha`, `31B v5` `1f958ed889d7`): **`status=COMPLETE`, `public_score=0.15`, `total_bytes=104762` (`104.8 KB`)** — fixed `31B v3`'s `72 KB` starvation (`+45%` output, `+0.02` LB, zero timeouts/crashes; matches A100 LoRA competitor's `0.15` reported Dec 1 in `Topic 763777`).
+- Built, strictly validated (`sandhi validate` `0/0`, `spec_lint --strict` `0/0`, `15/15` unit tests across all 11 profiles), and packed pure-LF **`submissions/gemma4_e4b_edge_v6/`** (`dist/sandhi_e4b_v6_1629c2735293.zip`, `2,579 B`, digest `1629c2735293`): lean 6-tool single agent (`gemma-4-e4b-it-qat-w4a16-ct`), `36` calls, `6m` cap, `44` turns, `thinking_budget=512`, `max_output_tokens=8192`, Call-10 edit gate, `/tmp/apply_fix.py` fallback against `M08`, no sub-agent context split.
+- **Submitted Kaggle LB #5 (`M2-SUB-01`, human-approved):** Uploaded `dist/sandhi_e4b_v6_1629c2735293.zip` for Team **Vimarsha** → **`ref=59212312`** (`2026-12-01T15:20:31Z`, `PENDING` scoring, fast `~3–4h` runtime for highest probability of finishing well before `2026-12-02 23:59 UTC`).
+- Flagged critical **Final Selection Warning** to Pushkar: Kaggle auto-select picks the top 2 Public LB scores (currently both 31B: `0.15` + `0.13`), which would **DROP E4B and forfeit \$10k Small Model Bonus eligibility**! Must manually check **1× best 31B + 1× best E4B** before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`).
+**Did not land:** `ref=59212312` Public LB score (currently scoring in Kaggle queue); manual Kaggle UI checkbox selection of final 2 entries (must be done on Kaggle before deadline!).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces; 0 running Kaggle GPU notebooks; weekly Kaggle GPU quota `29.94h / 30.0h` (resets `2026-12-05`); **1 pending Kaggle LB submission** (`ref=59212312`, `0s` personal quota).
+**Blockers:** None.
+**Noticed, did not fix:** If `ref=59212312` finishes by tomorrow morning (Dec 2 IST), decide whether to fire 1 final `31B v5` variance roll for Dec 2 (note risk of still running at `Dec 2 23:59 UTC`), and ALWAYS explicitly check our 2 Final Submissions (`1× best 31B + 1× best E4B`) before `2026-12-02 20:00 UTC`!
+**Spec changes:** Added `submissions/gemma4_e4b_edge_v6/`; updated `EXPERIMENTS.md`, `spec/evals.md`, `spec/architecture.md`, `BRIEF.md`, `AGENT_LOG.md`, `tests/test_validator_and_skills.py`.
+**Next action:** Tomorrow (Dec 2): check `ref=59212312` (`E4B v6`) Public LB score & `total_bytes`, decide if enough queue time remains for a final `31B` roll, and explicitly select **1× best 31B (`ref=59144087` or better) + 1× best E4B (`ref=59212312` or `ref=59050127`)** on Kaggle before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`)!
+
+---
+
 ## 2026-11-30 — Gemini 4 / Antigravity — M1 (`main` & `feat/m0-eval-01-holdout-harness`, `ref=59112123` `0.13` diagnosis + `31B v5` `3/3` `sanity3` sweep!)
 
 **Milestone:** M1 (`31B v5` verified `3/3 (100%)` on `sanity3` v17, packed & ready for Nov 30 LB submission!)

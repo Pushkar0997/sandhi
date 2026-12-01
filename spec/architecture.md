@@ -29,7 +29,8 @@ sandhi/
 │   ├── gemma4_e4b_edge_v2/     ← Track 2 ($10k Bonus) promoted v2: 2-stage SequentialAgent solver->verifier (18.75% H40, 0 timeouts)
 │   ├── gemma4_e4b_edge_v3/     ← Track 2 ($10k Bonus) v3 ablation: TDD repro-first + /tmp/apply_fix.py fallback (38% edit err)
 │   ├── gemma4_e4b_edge_v4/     ← Track 2 ($10k Bonus) v4 hybrid: v2 speed + v3 Python fallback + /tmp/cand_a.patch backup (11.1% edit err sanity3)
-│   └── gemma4_e4b_edge_v5/     ← Track 2 ($10k Bonus) v5 conditional Best-of-2 Synthesis: Solver A -> Solver B -> Deterministic Judge
+│   ├── gemma4_e4b_edge_v5/     ← Track 2 ($10k Bonus) v5 conditional Best-of-2 Synthesis: Solver A -> Solver B -> Deterministic Judge
+│   └── gemma4_e4b_edge_v6/     ← Track 2 ($10k Bonus) v6 lean 6-tool single agent: 36 calls, 6m cap, 44 turns, think=512, max_out=8192 (LB ref=59212312)
 ├── EXPERIMENTS.md              ← Complete experiment scoreboard, architecture evolution & mistake/fix postmortem ledger
 ├── docs/                       ← Competition intelligence & official HARNESS_REFERENCE.md
 ├── spec/                       ← Spec-driven development v3 truth documents
