@@ -6,6 +6,24 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-12-02 — Gemini 4 / Antigravity — M1 (`feat/m0-eval-01-holdout-harness`, Verified 2 Final Selections Locked + `31B v6` Final Dec 2 LB Submit #6 `ref=59257779`)
+
+**Milestone:** Final 9.7 hours — **BOTH Final Submissions verified locked on Kaggle (`ref=59144087` `31B v5` `0.15` + `ref=59050127` `E4B v2` `0.06`)** + **Final Dec 2 Upside Shot `31B v6` LIVE (`ref=59257779`)**
+**Mode:** Live selection verification + fast compaction-safe `31B v6` build, offline validation & human-approved LB upload #6
+**Tasks attempted:** Verify `group=Selected` dual-track lock; `M1-SUB-01` (`gemma4_31b_flagship_v6` built, validated, packed & uploaded as `ref=59257779`)
+**Landed:**
+- Verified live via `search_competition_submissions(group="Selected")`: **`ref=59144087`** (`31B v5`, `0.15`, `104.8 KB`) + **`ref=59050127`** (`E4B v2`, `0.06`, `119.1 KB`) are **BOTH locked for Private LB** — guaranteeing full eligibility for both the \$65k Main Track and \$10k Small Model Bonus!
+- Built, LF-normalized, validated (`sandhi validate` `0/0`, `spec_lint --strict` `0/0`, `15/15` unit tests across all 12 profiles, `anti_slop_check` `0`), and packed **`submissions/gemma4_31b_flagship_v6/`** (`dist/sandhi_31b_v6_f816bd7d40c7.zip`, `2,399 B`, digest `f816bd7d40c7`): lean 6-tool single agent (`gemma-4-31b-it-qat-w4a16-ct`), `32` calls, `6m` cap, **`max_turns=80`** (lifted from `v5`'s tight `36`), **`timeout_seconds=240`**, **`thinking_budget=1536`** (faster `~5.5–6.5h` runtime while staying safely above `1024` floor), `max_output_tokens=8192`, 24% shorter compaction-safe prompt with `M01`/`M08`/`M09`/`M14` guards.
+- **Submitted Kaggle LB #6 (`M1-SUB-01`, human-approved):** Uploaded `dist/sandhi_31b_v6_f816bd7d40c7.zip` for Team **Vimarsha** → **`ref=59257779`** (`2026-12-02T14:15:58Z`, `PENDING`). Re-verified `group="Selected"` untouched after submission.
+**Did not land:** `ref=59257779` Public LB score (pending in Kaggle queue); post-competition M3 merge to `main` & public release (gated until after `2026-12-02T23:59:00Z` per `INV-3`).
+**Compute / remote resources:** Local PC lightweight only (<6s); 0 Codespaces; 0 running Kaggle GPU notebooks; weekly Kaggle GPU quota `29.94h / 30.0h` (resets `2026-12-05`); **1 pending Kaggle LB submission** (`ref=59257779`, `0s` personal quota).
+**Blockers:** None — both tracks safely locked for Private LB regardless of queue latency on `ref=59257779`.
+**Noticed, did not fix:** If `ref=59257779` completes before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`) and scores `> 0.15`, swap Slot 1 (`ref=59144087` → `ref=59257779`) while keeping `ref=59050127` (`E4B v2`) in Slot 2!
+**Spec changes:** Added `submissions/gemma4_31b_flagship_v6/`; updated `tests/test_validator_and_skills.py`, `EXPERIMENTS.md`, `spec/evals.md`, `spec/architecture.md`, `BRIEF.md`, `AGENT_LOG.md`.
+**Next action:** Check `ref=59257779` status before `2026-12-02 23:59 UTC`; after `2026-12-03`, review Private LB results and kick off M3 Apache 2.0 public release!
+
+---
+
 ## 2026-12-02 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, `E4B v6` `ref=59212312` scored `0.05` `97.8 KB` + Final 10h Selection Audit)
 
 **Milestone:** Final 10 hours (`2026-12-02 23:59 UTC` = `Dec 3, 05:29 AM IST`) — All 5 LB runs complete; urgent manual 2-slot selection gate!

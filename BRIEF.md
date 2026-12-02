@@ -9,14 +9,15 @@
 
 ## Where things stand
 
-**Milestone:** Final 10 hours (`2026-12-02 23:59 UTC` = `Dec 3, 05:29 AM IST`)! All 5 LB runs complete (`31B v5` = `0.15`, `E4B v2` = `0.06`, `E4B v6` = `0.05`); **0 submissions selected on Kaggle UI yet — MUST manually check 2 finals immediately!**
-**Exit criteria:** **MANUALLY select 2 Final Submissions (`ref=59144087` `31B v5` `0.15` + `ref=59050127` `E4B v2` `0.06`)** on Kaggle before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`); optionally fire 1 last free Dec 2 slot (`31B v5` reroll) only if Pushkar wants a free upside ticket in case queue clears or deadline extends.
-**Progress:** Synced onto `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 535+ live 4×L4 runs, 5 LB submissions & 15 postmortems):
-- **Slot 1 Pick — Track 1 Main (\$65k): `ref=59144087` (`31B v5`, `0.15`, `104.8 KB`, `COMPLETE`):** `3/3 (100%)` on AmbrosM's 3 Intermediate discriminating tasks; `+45%` bytes over `31B v3` (`72 KB`); matches A100 LoRA competitor's `0.15` (`Topic 763777`).
-- **Slot 2 Pick — Track 2 Small Model (\$10k): `ref=59050127` (`E4B v2`, `0.06`, `119.1 KB`, `COMPLETE`):** Verified 2-draw Holdout-40 `18.75%` (`0/80` timeouts), beat `E4B v6` (`ref=59212312`, `0.05`, `97.8 KB`, `COMPLETE`) on both score and output coverage.
-**Next:** Pushkar manually checks `ref=59144087` + `ref=59050127` on Kaggle UI RIGHT NOW; decide whether to use Dec 2 free daily slot on a final `31B v5` variance reroll (noting queue is currently 22–30h); after `2026-12-03`, inspect Private LB & open-source `sandhi` (Apache 2.0, M3).
+**Milestone:** Final ~9.7 hours (`2026-12-02 23:59 UTC` = `Dec 3, 05:29 AM IST`)! **BOTH Final Submissions LOCKED on Kaggle (`ref=59144087` `31B v5` `0.15` + `ref=59050127` `E4B v2` `0.06`)** AND **`31B v6` (`ref=59257779`) LIVE in final Dec 2 slot!**
+**Exit criteria:** If `ref=59257779` (`31B v6`) scores before `23:59 UTC` and beats `0.15`, swap Slot 1 to `59257779` (keep `59050127` in Slot 2); otherwise wait for Private LB & ship M3 Apache 2.0 release after `2026-12-03`.
+**Progress:** Synced onto `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 535+ live 4×L4 runs, 6 LB submissions & 15 postmortems):
+- **LOCKED Slot 1 — Track 1 Main (\$65k): `ref=59144087` (`31B v5`, `0.15`, `104.8 KB`, `SELECTED`):** `3/3 (100%)` on AmbrosM's 3 Intermediate discriminating tasks; `+45%` bytes over `31B v3`; matches A100 LoRA competitor's `0.15` (`Topic 763777`).
+- **LOCKED Slot 2 — Track 2 Small Model (\$10k): `ref=59050127` (`E4B v2`, `0.06`, `119.1 KB`, `SELECTED`):** Verified 2-draw Holdout-40 `18.75%` (`0/80` timeouts), beat `E4B v6` (`ref=59212312`, `0.05`, `97.8 KB`).
+- **LIVE Dec 2 Upside Shot (`ref=59257779`, `31B v6`, `f816bd7d40c7`, `2,399 B`, `PENDING`):** Fast lean 6-tool single agent (`32` calls, `6m`, `80` turns, `timeout=240`, `think=1536`, `max_out=8192`, compaction-safe prompt).
+**Next:** Check before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`) if `ref=59257779` finishes scoring; after `2026-12-03`, inspect Private LB, run final `spec-verifier` audit, merge to `main`, and flip `Pushkar0997/sandhi` public (Apache 2.0, M3).
 **Active remote resources:**
-- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers, **0 pending Kaggle LB submissions** (Dec 2 daily slot open).
+- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers; **1 pending Kaggle LB submission** (`ref=59257779`, `2026-12-02T14:15:58Z`, `0s` personal quota).
 - Weekly Kaggle GPU quota: `107,792.8s / 108,000s` (`29.94h / 30.0h`, resets `2026-12-05`).
 
 ---
