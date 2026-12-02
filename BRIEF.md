@@ -9,15 +9,14 @@
 
 ## Where things stand
 
-**Milestone:** Final 32.5 hours! **`31B v5` scored cleanly (`0.15`, `104.8 KB`, `ref=59144087`)**; **`E4B v6` (`1629c2735293`) LIVE IN LB SCORING (`ref=59212312`)**!
-**Exit criteria:** Check `ref=59212312` (`E4B v6`) tomorrow (Dec 2), optionally take a final 31B roll ONLY if queue finishes before deadline, and **MANUALLY select 2 Final Submissions (`1× best 31B + 1× best E4B`)** before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`).
+**Milestone:** Final 10 hours (`2026-12-02 23:59 UTC` = `Dec 3, 05:29 AM IST`)! All 5 LB runs complete (`31B v5` = `0.15`, `E4B v2` = `0.06`, `E4B v6` = `0.05`); **0 submissions selected on Kaggle UI yet — MUST manually check 2 finals immediately!**
+**Exit criteria:** **MANUALLY select 2 Final Submissions (`ref=59144087` `31B v5` `0.15` + `ref=59050127` `E4B v2` `0.06`)** on Kaggle before `2026-12-02 23:59 UTC` (`Dec 3, 05:29 AM IST`); optionally fire 1 last free Dec 2 slot (`31B v5` reroll) only if Pushkar wants a free upside ticket in case queue clears or deadline extends.
 **Progress:** Synced onto `feat/m0-eval-01-holdout-harness` (`EXPERIMENTS.md` logs 535+ live 4×L4 runs, 5 LB submissions & 15 postmortems):
-- **Track 1 Best Scored (`ref=59144087`, `31B v5`, `0.15`, `104.8 KB`):** Fixed `31B v3`'s `72 KB` starvation (`+45%` output, `0.13 → 0.15`, zero crashes/timeouts).
-- **Track 2 Final Shot LIVE (`ref=59212312`, `E4B v6`, `1629c2735293`, `2,579 B`, `PENDING`):** Lean 6-tool single agent (`36` calls, `6m`, `44` turns, `think=512`, `max_out=8192`, `M01`/`M08`/`M09`/`M14` hardened, `~3–4h` runtime). Backup scored: `ref=59050127` (`E4B v2`, `0.06`, `119.1 KB`).
-**Next:** Tomorrow morning (Dec 2): check `ref=59212312` score & `total_bytes`, then **MANUALLY select `1× best 31B` + `1× best E4B`** on Kaggle UI (DO NOT rely on auto-select — auto-select would pick `0.15` + `0.13` both 31B and drop E4B!).
+- **Slot 1 Pick — Track 1 Main (\$65k): `ref=59144087` (`31B v5`, `0.15`, `104.8 KB`, `COMPLETE`):** `3/3 (100%)` on AmbrosM's 3 Intermediate discriminating tasks; `+45%` bytes over `31B v3` (`72 KB`); matches A100 LoRA competitor's `0.15` (`Topic 763777`).
+- **Slot 2 Pick — Track 2 Small Model (\$10k): `ref=59050127` (`E4B v2`, `0.06`, `119.1 KB`, `COMPLETE`):** Verified 2-draw Holdout-40 `18.75%` (`0/80` timeouts), beat `E4B v6` (`ref=59212312`, `0.05`, `97.8 KB`, `COMPLETE`) on both score and output coverage.
+**Next:** Pushkar manually checks `ref=59144087` + `ref=59050127` on Kaggle UI RIGHT NOW; decide whether to use Dec 2 free daily slot on a final `31B v5` variance reroll (noting queue is currently 22–30h); after `2026-12-03`, inspect Private LB & open-source `sandhi` (Apache 2.0, M3).
 **Active remote resources:**
-- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers.
-- **1 pending Kaggle LB submission:** **`ref=59212312`** (`Vimarsha`, `E4B v6`, queued `2026-12-01T15:20:31Z`, `2,579 B`).
+- **0 running Kaggle GPU notebooks**, 0 Codespaces, 0 background timers, **0 pending Kaggle LB submissions** (Dec 2 daily slot open).
 - Weekly Kaggle GPU quota: `107,792.8s / 108,000s` (`29.94h / 30.0h`, resets `2026-12-05`).
 
 ---

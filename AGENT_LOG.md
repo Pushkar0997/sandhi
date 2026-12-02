@@ -6,6 +6,25 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-12-02 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, `E4B v6` `ref=59212312` scored `0.05` `97.8 KB` + Final 10h Selection Audit)
+
+**Milestone:** Final 10 hours (`2026-12-02 23:59 UTC` = `Dec 3, 05:29 AM IST`) — All 5 LB runs complete; urgent manual 2-slot selection gate!
+**Mode:** Live Kaggle LB audit (`ref=59212312` + `group=Selected` + Dec 2 queue/forum intel) + ledger sync
+**Tasks attempted:** M2-SUB-01 (`ref=59212312` scored `0.05`, `97.8 KB`), final 10-hour submission & selection triage
+**Landed:**
+- Verified `ref=59212312` (`Vimarsha`, `E4B v6` `1629c2735293`): **`status=COMPLETE`, `public_score=0.05`, `total_bytes=97846` (`97.8 KB`)** in ~22h turnaround (clean zero-timeout run, 1 task below `E4B v2`'s `0.06` / `119.1 KB` within `±2` task noise). Confirmed **`E4B v2` (`ref=59050127`, `0.06`, `119.1 KB`, verified `18.75%` H40)** as Slot 2 Small Model Bonus selection.
+- Audited `search_competition_submissions(group="Selected")` live → returned **`{}` (0 submissions currently selected!)**. Confirmed via official `Topic 751104` (Elan Markowitz) that Small Model Bonus eligibility requires an E4B entry to be one of the 2 selected finals — relying on auto-select would pick `0.15` + `0.13` (both 31B) and forfeit \$10k Small Model eligibility.
+- Audited Dec 2 queue & forum intel (`Topic 764099`, `762916`, `760471`, `763777`): scoring queue is 22–30+ hours right now and pending runs at `23:59 UTC` have no Select checkbox; verified AmbrosM's task grading shows all 3 of our `31B v5` `sanity3` solves (`fastapi_11194`, `rich_2725`, `httpx_3672`) are discriminating Intermediate tasks and A100 LoRA competitor Andrey Kulakov (`55/121` local) also scored `0.15` on Public LB.
+- Updated `EXPERIMENTS.md`, `spec/evals.md`, `BRIEF.md`, and `AGENT_LOG.md`.
+**Did not land:** Manual Kaggle UI checkbox selection of `ref=59144087` + `ref=59050127` (requires Pushkar on Kaggle UI); optional Dec 2 free daily slot submission (awaiting Pushkar's choice between locking now vs firing 1 free final shot).
+**Compute / remote resources:** Local PC lightweight only (<5s); 0 Codespaces; 0 running Kaggle GPU notebooks; 0 pending Kaggle LB submissions; weekly Kaggle GPU quota `29.94h / 30.0h` (resets `2026-12-05`).
+**Blockers:** Scoring queue currently exceeds remaining 10h window (`22–30h`), so any new upload is strictly a free upside ticket in case queue clears fast or deadline extends.
+**Noticed, did not fix:** `feat/m0-eval-01-holdout-harness` is ahead of `main` awaiting explicit merge approval; repo remains private until after `2026-12-02T23:59:00Z` (`INV-3`).
+**Spec changes:** Updated `EXPERIMENTS.md`, `spec/evals.md`, `BRIEF.md`, `AGENT_LOG.md`.
+**Next action:** Pushkar immediately selects `ref=59144087` (`31B v5`, `0.15`) + `ref=59050127` (`E4B v2`, `0.06`) on Kaggle UI; decide whether to fire 1 final free Dec 2 submission (`31B v5` verified reroll vs lock-only).
+
+---
+
 ## 2026-12-01 — Gemini 4 / Antigravity — M2 (`feat/m0-eval-01-holdout-harness`, `31B v5` LB `0.15` `104.8 KB` + `E4B v6` LB Submit #5 `ref=59212312`)
 
 **Milestone:** Final 33-hour sprint — Main Track `31B v5` scored cleanly (`0.15`, `104.8 KB`) + **Small Model `E4B v6` SUBMITTED LIVE (`ref=59212312`)**
