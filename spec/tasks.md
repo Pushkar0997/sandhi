@@ -17,25 +17,25 @@ Task ID format: `M<milestone>-<AREA>-<nn>`
 - [x] **M0-EVAL-01** Build Kaggle 4×L4 offline evaluation notebook (3-task sanity + stratified Holdout-40 split) and push via Kaggle MCP
 - [x] **M0-EVAL-02** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_31b_flagship` and record verdicts in `spec/evals.md`
 - [x] **M0-EVAL-03** Run 3-task sanity check + 2-draw Holdout-40 baseline for `gemma4_e4b_edge` and record verdicts in `spec/evals.md`
-- [ ] **M0-SUB-01** Pack and verify Daily Submission #1 (31B validated baseline) to confirm live LB pipeline and record early tie-breaker timestamp
+- [ ] **M0-SUB-01** *(SUPERSEDED)* Daily Submission #1 (`31B v0`, `ref=58959615`) timed out at 12h (`total_bytes=0`); pipeline goal fulfilled later by `31B v3` (`ref=59112123`, `0.13`) and `31B v5` (`ref=59144087`, `0.15` Pub / `0.13` Priv)
 
 ---
 
 ## M1 — Track 1 Flagship (31B, \$65k Main Prize) Breakthrough
 
-- [ ] **M1-ABL-01** A/B test 31B with `sandhi-core` ADK skills vs pure flat 6-tool surface on Holdout-40 (2 draws each) and analyze trace failure modes
-- [ ] **M1-ARC-01** Implement and benchmark `AgentTool` read-only analyzer (`skip_summarization: true`) + structured edit-failure recovery protocol
-- [ ] **M1-ARC-02** Implement and benchmark test-delta verification / 2-stage repair loop addressing the 65.7%/34.3% test double-trap
-- [ ] **M1-SUB-01** Submit top Holdout-40 verified 31B architecture (Daily Submission #2/#3) and verify `total_bytes` + LB score
+- [ ] **M1-ABL-01** *(PARTIAL)* `31B v0` + `sandhi-core` ran 2-draw Holdout-40 (`47.5%`, `skill_calls=0/80`); flat 6-tool `31B v2` ran `sanity3` only (`2/3`), while lean 6-tool `31B v5` swept `sanity3` `3/3` and hit `0.15`/`0.13` LB
+- [ ] **M1-ARC-01** *(SUPERSEDED)* `AgentTool` (`skip_summarization: true`) replaced by 2-stage `SequentialAgent` (`include_contents: none`, `31B v3` `51.25%` H40) + `/tmp/apply_fix.py` heredoc recovery
+- [x] **M1-ARC-02** Implement and benchmark test-delta verification / 2-stage repair loop addressing the 65.7%/34.3% test double-trap (`31B v3` `51.25%` H40, `31B v4` rejected at `42.5%`, `31B v5` `0.15`/`0.13` LB)
+- [x] **M1-SUB-01** Submit top 31B architectures (`ref=59112123` `0.13`/`0.13`, `ref=59144087` `0.15` Pub / `0.13` Priv with `total_bytes=104,762`)
 
 ---
 
 ## M2 — Track 2 Small Model (E4B, \$10k Bonus) & Final Selection
 
-- [ ] **M2-E4B-01** Ablate E4B thinking budget (`0` vs `512` vs `768`) + line-anchored edit recovery to cut E4B's 40% `edit_file` failure rate
-- [ ] **M2-E4B-02** Implement and benchmark E4B `ParallelAgent` best-of-2/3 candidate synthesis + deterministic selector in `/tmp` on Holdout-40
-- [ ] **M2-SUB-01** Submit winning E4B candidate for Small Model Bonus leaderboard and confirm appearance on daily Small Model LB notebook
-- [ ] **M2-FIN-01** Complete final 2-slot selection (1 × 31B + 1 × E4B) and Winner Obligations reproducibility checklist before `2026-12-02 20:00 UTC`
+- [ ] **M2-E4B-01** *(PARTIAL)* `/tmp/apply_fix.py` + `nl -ba` cut E4B edit errors (`51.97% → 37.96%` `v3` D1 / `39.13%` `v4` H40); `think=0` falsified on `v5` `sanity3` (`0/3`), without an isolated 3-way `0/512/768` Holdout-40 sweep
+- [ ] **M2-E4B-02** *(SUPERSEDED)* `ParallelAgent` rejected (`D-007`) due to Container A `/workspace` races; replaced by `SequentialAgent` + `/tmp/cand_*.patch` (`E4B v5` unrun on H40, superseded by `E4B v6`)
+- [x] **M2-SUB-01** Submit winning E4B candidate (`E4B v2`, `ref=59050127`, `0.06` Public / `0.06` Private, `119,090 B`) for Small Model Bonus leaderboard
+- [ ] **M2-FIN-01** *(PARTIAL)* Final 2-slot selection verified locked (`ref=59144087` `31B v5` + `ref=59050127` `E4B v2`); Winner Obligations awaiting M3 public repo flip, `zbigniewkirchner` attribution check, and organizer Small Model Private standings refresh
 
 ---
 

@@ -6,6 +6,28 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-12-03 — Gemini 4 / Antigravity — M0..M2 Closure (`docs/FINAL_REPORT.md` + Private LB Audit & M3 Handoff)
+
+**Milestone:** Competition deadline (`2026-12-02 23:59 UTC`) passed; M0–M2 complete, Private LB results logged, `docs/FINAL_REPORT.md` written & verified
+**Mode:** Post-competition Kaggle Private LB + forum audit (`Topics 764384, 764404, 764415, 764437, 764453, 764490, 764509`), final ledger closure, and independent `spec-verifier` audit
+**Tasks attempted:** Close M0–M2, write `docs/FINAL_REPORT.md`, update `EXPERIMENTS.md`, `spec/evals.md`, `README.md`, `BRIEF.md`, `spec/tasks.md`
+**Landed:**
+- Verified final Team **Vimarsha** selected results (`group="Selected"` across 7,238 ranked teams, 58 tasks/split):
+  - **Slot 1 (`31B v5`, `ref=59144087`, `1f958ed889d7`, `104,762 B`):** Public **`0.15` (`9/58`)** → Private **`0.13` (`8/58`)** — tied €4,500 / 26k-attempt LoRA (`Topic 764415`) and paired 104-ep `T3` (`Topic 764453`) at `0.13` Private on **`$0` spend**.
+  - **Slot 2 (`E4B v2`, `ref=59050127`, `459798db7d0c`, `119,090 B`):** Public **`0.06` (`4/58`)** → Private **`0.06` (`4/58`)** (**0.00 Public→Private drift**, `18.75%` H40, `0/80` timeouts), cleanly beating single-agent `E4B v6` (`ref=59212312`, `0.05 → 0.03`).
+  - Also recorded `31B v3` (`ref=59112123`, `0.13 → 0.13`, `72,071 B`) and `31B v6` (`ref=59257779`, queued Dec 2 `14:15:58 UTC`, unscored at cutoff).
+- Logged preliminary Private LB integrity findings: `#1 Yurnero` (`0.34 = 20/58`, `Topic 764384`) under formal `Rules §8d/§16a` challenge (`Topics 764437, 764490`) for frame-inspection equality overrides in test assertions; legitimate top tiers `#2–#4` at `0.22`, `#5–#43` at `0.20`, and ranks `2..2,999` compressed within `0.15..0.22` (`Spearman r=0.19` above `0.15` per `Topic 764404`).
+- Created [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) and updated `EXPERIMENTS.md` (#16 postmortem), `spec/evals.md`, `spec/plan.md`, `spec/architecture.md`, `README.md`, `BRIEF.md`, and `AGENT_LOG.md`.
+- Ran independent read-only `spec-verifier` audit (`5dc481fd`), fixed all 3 spec-drift findings (`spec/evals.md`, `spec/plan.md`, `spec/architecture.md`, `docs/FINAL_REPORT.md` cross-ref), and ticked verified `PASS` items (`M1-ARC-02`, `M1-SUB-01`, `M2-SUB-01`) in `spec/tasks.md` while annotating `PARTIAL`/`SUPERSEDED` statuses honestly.
+**Did not land:** Final organizer-verified Small Model Private standings (`ryanholbrook/gemma-4-developer-agent-small-model-leaderboard` still last updated `2026-11-30`); M3 public repo flip (strictly awaits Pushkar's explicit approval).
+**Compute / remote resources:** Local PC lightweight only (<6s); 0 Codespaces; 0 running Kaggle GPU notebooks; weekly Kaggle GPU quota `29.94h / 30.0h` (resets `2026-12-05`); total sprint financial spend **`$0.00`**.
+**Blockers:** None for M0–M2 closure; awaiting Kaggle host ruling on `Yurnero` (`0.34`) & Small Model private standings refresh.
+**Noticed, did not fix:** `Pushkar0997/sandhi` remains private (`INV-5`) until explicit M3 open-source go-ahead and `zbigniewkirchner` attribution check.
+**Spec changes:** Created `docs/FINAL_REPORT.md`; updated `EXPERIMENTS.md`, `spec/evals.md`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`, and `spec/tasks.md` (post-`spec-verifier`).
+**Next action:** Share Final Report with Pushkar, monitor organizer ruling on `#1` & Small Model Bonus standings, and start M3 (`sandhi run` + Apache 2.0 public release) upon go-ahead.
+
+---
+
 ## 2026-12-02 — Gemini 4 / Antigravity — M1 (`feat/m0-eval-01-holdout-harness`, Verified 2 Final Selections Locked + `31B v6` Final Dec 2 LB Submit #6 `ref=59257779`)
 
 **Milestone:** Final 9.7 hours — **BOTH Final Submissions verified locked on Kaggle (`ref=59144087` `31B v5` `0.15` + `ref=59050127` `E4B v2` `0.06`)** + **Final Dec 2 Upside Shot `31B v6` LIVE (`ref=59257779`)**

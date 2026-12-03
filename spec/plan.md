@@ -2,7 +2,7 @@
 
 Sequential. Do not burn a daily Kaggle submission (1/day max, 20–24h queue) until offline Holdout-40 evidence justifies it.
 
-**Currently active: M0 (2026-11-26).**
+**Status:** M0–M2 competition sprint complete (`2026-12-03`); transitioning to **M3 (`sandhi run` + Apache 2.0 public release)** per [`docs/FINAL_REPORT.md`](../docs/FINAL_REPORT.md).
 **Hard Competition Deadline:** `2026-12-02T23:59:00Z` (~6 daily submission slots total).
 **Quota Window:** 15 real 4×L4 hours before `2026-11-28 00:00 UTC` reset + 15 real 4×L4 hours `2026-11-28` to `2026-12-02` = **30 real 4×L4 hours**.
 

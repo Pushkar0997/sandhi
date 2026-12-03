@@ -59,7 +59,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | Stdlib syntax + protected-file + patch hygiene verifier (`verify_delta.py`) | supported | M0/M1 — eliminate syntax errors & workspace leaks |
 | Kaggle 4×L4 Holdout-40 automated evaluation notebook | supported (verified across 249 live 4×L4 runs with 0 harness crashes) | M0/M1 — statistical A/B ablation before LB submits |
 | 2-stage `SequentialAgent` fresh-context solver→verifier/auditor (`E4B v2/v4`, `31B v3`) | supported (E4B v2 `+2.0` tasks H40; 31B v3 `3/3` sanity3) | M1/M2 — Eliminating ADK compaction drift & raising accuracy |
-| Conditional Sequential Best-of-2 synthesis + `/tmp/cand_*.patch` judge (`E4B v5`) | supported (in validation — replaces unsafe `ParallelAgent` which races on `/workspace`) | M2 — Unlocking E4B Pass@2 -> Pass@1 uplift |
+| Conditional Sequential Best-of-2 synthesis + `/tmp/cand_*.patch` judge (`E4B v5`) | **unrun / superseded** (replaces unsafe `ParallelAgent`; unrun after quota focused on 31B) | M2 — Explored Pass@2 -> Pass@1 uplift |
 | Concurrent `ParallelAgent` editing in shared Container A `/workspace` | **rejected** (filesystem race hazard; use sequential `/tmp/cand_*.patch` instead) | — |
 | Local Ollama/vLLM runtime adapter (`sandhi run <local-repo>`) | **not supported** | M3 (post-Dec 2) — standalone commercial developer CLI |
 | Verified rejection-sampled LoRA adapter pipeline | **not supported** | M2 (conditional only if base+harness plateaus) |
@@ -91,7 +91,7 @@ Rule: `submissions/*` must stay self-contained and strictly declarative (only pe
 | `locate.py` resolves `def`, `async def`, classes, callers, and candidate tests using Python stdlib only | honored | `tests/test_validator_and_skills.py::test_INV3_locate_handles_async_and_stdlib` |
 | `verify_delta.py` detects syntax errors, protected-file edits, and untracked workspace clutter | honored | `tests/test_validator_and_skills.py::test_G01_verify_delta_hygiene` |
 | Holdout-40 notebook generator validates embedded bundles, enforces internet OFF + private notebook, and stratifies 40 doubly-verified sound tasks | honored | `tests/test_validator_and_skills.py::test_G03_holdout_split_and_notebook_builder`, `test_G04_kaggle_rest_push_payload_and_dry_run`, `test_N04_notebook_builder_rejects_invalid_bundle`, `test_N05_kaggle_rest_push_rejects_missing_creds_and_invalid_sources` |
-| Dual-track profiles (31B Flagship + E4B Edge) beat Public LB #1 (`0.24` / `0.12`) | conceptual | Pending M1/M2 Kaggle 4×L4 Holdout-40 and LB verification |
+| Dual-track profiles (31B Flagship + E4B Edge) execute cleanly within 12h ceiling and lock both Private LB slots | honored | `31B v5` `0.15` Pub / `0.13` Priv (`ref=59144087`, Slot 1); `E4B v2` `0.06` Pub / `0.06` Priv (`ref=59050127`, Slot 2); did not beat Public `0.24`/`0.12` |
 | Local Ollama/vLLM runtime CLI (`sandhi run`) works on arbitrary developer repos | conceptual | Deferred to M3 (post-competition productization) |
 
 ## 9. Compute & resource topology
