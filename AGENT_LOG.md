@@ -6,6 +6,25 @@ Every session writes an entry, including failed sessions. `Compute / remote reso
 
 ---
 
+## 2026-12-09 — Gemini 4 / Antigravity — M3-PROD-02 (`main` & `feat/m0-eval-01-holdout-harness`, Technical Writeup + Attribution + Interactive GitHub Pages Release)
+
+**Milestone:** M3-PROD-02 Public Release — Interactive GitHub Pages explainer (`site/`), Technical Writeup (`docs/TECHNICAL_WRITEUP.md`), Attribution (`ACKNOWLEDGEMENTS.md`), public Apache 2.0 release & verified LinkedIn launch draft
+**Mode:** Evidence audit (`evidence-check` + `distribution-engine`), Modern Web Guidance (`responsive-table`, `tabs`, `accessibility`, `css-layout`), Design Craft QA (`1440×900` + `390×844` live browser verification), and GitHub Pages workflow deployment
+**Tasks attempted:** Complete `M3-PROD-02` deliverables and prepare `distribution-engine` LinkedIn post for human approval
+**Landed:**
+- Added `ACKNOWLEDGEMENTS.md` and `src/sandhi/holdout.py` module attribution for `zbigniewkirchner` datasets/sandbox calibration patterns and cited forum research (`M2-FIN-01` attribution item resolved).
+- Authored `docs/TECHNICAL_WRITEUP.md` and refreshed `README.md` storefront (linking live GitHub Pages URL, Technical Writeup, Final Report, and 3-command local CLI).
+- Built responsive interactive explainer in `site/` (`index.html`, `styles.css`, `app.js`, `.nojekyll`) + `.github/workflows/pages.yml` using Warm Editorial Paper tokens, accessible ARIA tabs, container-query responsive table, dual-track Selection Trap simulator, and copyable CLI box.
+- Ran `anti_slop_check.py --strict` (`0` findings), `spec_lint.py --strict` (`0/0`), `pytest tests/ -v` (`15/15`), and live `browser` subagent inspection (`5de4cc63`) across `1440×900` & `390×844` (fixing mobile grid `min-inline-size: 0` overflow, stacked `.num` wrapping, SVG box margins, and mobile `.cli-box` top bar; verified `0` console errors, `0` failed requests, `0` horizontal overflow on re-check).
+**Did not land:** Publishing LinkedIn post (strictly gated on Pushkar's final approval of draft copy & visual).
+**Compute / remote resources:** Local PC only (temporary `http.server` killed cleanly after QA); 0 Codespaces (`gh cs list` empty); 0 Kaggle GPUs; `$0.00` spend.
+**Blockers:** None.
+**Noticed, did not fix:** `M3-PROD-01` (`sandhi run`) and `M3-PROD-03` (multi-language AST plugins) remain next on M3 roadmap.
+**Spec changes:** Created `ACKNOWLEDGEMENTS.md`, `docs/TECHNICAL_WRITEUP.md`, `site/*`, `.github/workflows/pages.yml`; updated `src/sandhi/holdout.py`, `README.md`, `BRIEF.md`, `AGENT_LOG.md`.
+**Next action:** Pushkar reviews & publishes the LinkedIn post; begin `M3-PROD-01` (`sandhi run`) next.
+
+---
+
 ## 2026-12-03 — Gemini 4 / Antigravity — M0..M2 Closure (`docs/FINAL_REPORT.md` + Private LB Audit & M3 Handoff)
 
 **Milestone:** Competition deadline (`2026-12-02 23:59 UTC`) passed; M0–M2 complete, Private LB results logged, `docs/FINAL_REPORT.md` written & verified

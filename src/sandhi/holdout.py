@@ -4,8 +4,11 @@ Builds self-contained, zero-internet Kaggle 4xL4 evaluation notebooks that:
 1. Validate every embedded Sandhi submission directory via `validate_submission_dir`
    before notebook generation (enforcing INV-1, INV-2, INV-3).
 2. Replicate Kaggle's official Phase 1/Phase 2 scorer environment (`cp313` clean
-   venv, official wheels, shims, and per-task calibration pins) so 100% of our
-   114 doubly-verified sound tasks are genuinely gradable offline.
+   venv, official wheels, shims, and per-task calibration pins, mounting
+   community datasets `zbigniewkirchner/gemma-4-agent-local-eval-wheels` &
+   `zbigniewkirchner/gemma-4-agent-local-eval-pythons` and matching local
+   calibration patterns) so 100% of our 114 doubly-verified sound tasks are
+   genuinely gradable offline.
 3. Checkpoint per-task outcomes, traces diagnostics, and comparative summaries
    into `/kaggle/working/` (keeping temporary runtime/venv files in `/tmp/` to
    stay well below Kaggle's 500-output-file cap).

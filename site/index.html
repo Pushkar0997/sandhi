@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sandhi | Gemma 4 Open-Weight SWE Agent Architecture &amp; 550-Episode Evaluation</title>
+  <meta name="description" content="Technical breakdown of Sandhi: 550 live Kaggle 4xL4 evaluations, $0 spend matching EUR 4,500 LoRA Private LB scores, and dual-track selection discipline.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">Sandhi (सन्धि)</span>
+        <span class="brand-sub">Apache 2.0</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#breakthroughs">Breakthroughs</a></li>
+          <li><a href="#experiments">550-Run Matrix</a></li>
+          <li><a href="#selection-noise">Noise &amp; Selection</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="https://github.com/Pushkar0997/sandhi" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Team Vimarsha · Gemma 4 Developer Agent Competition (7,238 Teams)</p>
+          <h1 id="main-content" tabindex="-1">Matching &euro;4,500 LoRA Rigs at $0 Spend With Statistical Discipline</h1>
+          <p class="hero-lead">
+            Sandhi is an offline submission validator, deterministic Holdout-40 harness, and declarative Google ADK agent runtime built during a 6-day sprint from a 7.77 GB RAM laptop and free Kaggle 4&times;L4 quota. Across 550 live 4&times;L4 evaluations, disciplined ablations beat hype, over-scripting, and random Public LB luck.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Pushkar0997/sandhi/blob/main/docs/TECHNICAL_WRITEUP.md" target="_blank" rel="noopener noreferrer">Read Full Technical Writeup</a>
+            <a class="btn" href="https://github.com/Pushkar0997/sandhi/blob/main/EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">550-Run Experiment Ledger</a>
+          </div>
+        </div>
+
+        <aside class="scorecard" aria-label="Verified scoreboard summary">
+          <div class="scorecard-head">
+            <h2 class="scorecard-title">Verified Outcomes</h2>
+            <div class="segmented" role="group" aria-label="Score view toggle">
+              <button type="button" id="mode-live" data-hero-mode="live" aria-pressed="true">Private LB</button>
+              <button type="button" id="mode-h40" data-hero-mode="h40" aria-pressed="false">Holdout-40</button>
+            </div>
+          </div>
+
+          <div class="metric-rows">
+            <div class="metric-row">
+              <span class="metric-label" id="metric-1-label">Track 1 Main — 31B v5 (ref 59144087)</span>
+              <span class="metric-meta" id="metric-1-meta">Public 0.15 (9/58) -&gt; Private 0.13 (8/58) | 104.8 KB</span>
+              <span class="metric-val" id="metric-1-val">0.13</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label" id="metric-2-label">Track 2 Small — E4B v2 (ref 59050127)</span>
+              <span class="metric-meta" id="metric-2-meta">Public 0.06 (4/58) -&gt; Private 0.06 (4/58) | 0.00 drift</span>
+              <span class="metric-val" id="metric-2-val">0.06</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Compute &amp; Financial Envelope</span>
+              <span class="metric-meta">29.94h / 30.0h 4&times;L4 GPU | 550 offline runs | 15/15 unit tests</span>
+              <span class="metric-val">$0</span>
+            </div>
+          </div>
+          <p class="metric-footnote" id="scorecard-note">Verified Kaggle Selected Slots (7,238 teams, $0 compute spend).</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="breakthroughs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Four Engineering Breakthroughs (and Two Rejected Traps)</h2>
+          <p>Inspect the exact Container A / Container B failures we diagnosed in live ATIF traces and the config changes that fixed them.</p>
+        </div>
+
+        <div class="tabs">
+          <div class="tablist" role="tablist" aria-label="Architecture breakthroughs">
+            <button type="button" role="tab" id="tab-writefile" data-panel="panel-writefile" aria-selected="true">1. Sandbox /tmp &amp; CRLF</button>
+            <button type="button" role="tab" id="tab-sequential" data-panel="panel-sequential" aria-selected="false" tabindex="-1">2. Sequential vs Parallel</button>
+            <button type="button" role="tab" id="tab-editparser" data-panel="panel-editparser" aria-selected="false" tabindex="-1">3. E4B Edit Parser</button>
+            <button type="button" role="tab" id="tab-thinking" data-panel="panel-thinking" aria-selected="false" tabindex="-1">4. Thinking Floor (1024)</button>
+          </div>
+
+          <div role="tabpanel" id="panel-writefile" aria-labelledby="tab-writefile" tabindex="0">
+            <div class="panel-inner split-grid">
+              <div class="prose-block">
+                <span class="badge badge-ok">78 errors -&gt; 0 errors</span>
+                <h3>Eliminating Hidden <code>write_file("/tmp/...")</code> Failures</h3>
+                <p>
+                  In our baseline 80 Holdout-40 episodes (<code>31B v0</code>), <strong>78 of 96 <code>write_file</code> calls (81%) failed</strong> because Container A restricts <code>write_file</code> strictly to <code>/workspace</code>, while agents kept writing temporary test scripts to <code>/tmp/repro.py</code>.
+                </p>
+                <ul class="fact-list">
+                  <li><strong>Root fix:</strong> Banned <code>write_file</code> on <code>/tmp/...</code> and mandated <code>run_command</code> heredocs (<code>cat &lt;&lt; 'EOF' &gt; /tmp/repro.py</code>).</li>
+                  <li><strong>Windows CRLF fix:</strong> Enforced pure LF bytes inside zip packaging after CRLF shifted SHA-256 bundle digests (<code>50546dddc5a2</code> vs <code>59c23522cfd4</code>).</li>
+                  <li><strong>Measured result:</strong> <code>0</code> scratch write errors across all remaining 470+ 4&times;L4 runs.</li>
+                </ul>
+              </div>
+              <pre class="diff-box"><span class="diff-del">- write_file("/tmp/repro.py", script)  # FileWriteError (81% crash rate!)</span>
+<span class="diff-add">+ run_command("cat &lt;&lt; 'EOF' &gt; /tmp/repro.py\n...\nEOF")  # 0 errors</span>
+<span class="diff-add">+ sandhi validate + pack  # pure LF, 12-char digest, {hints?} checked</span></pre>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-sequential" aria-labelledby="tab-sequential" hidden>
+            <div class="panel-inner split-grid">
+              <div class="prose-block">
+                <span class="badge badge-ok">+36.4% E4B H40 | 0/80 timeouts</span>
+                <h3>Fresh-Context <code>SequentialAgent</code> Over Unsafe <code>ParallelAgent</code></h3>
+                <p>
+                  Because all agents share one Container A <code>/workspace</code>, concurrent <code>ParallelAgent</code> branches corrupt files (Decision <code>D-007</code>). Instead, a 2-stage <code>SequentialAgent</code> with <code>include_contents: none</code> isolates Stage 2 from ADK context compaction drift.
+                </p>
+                <ul class="fact-list">
+                  <li><strong>E4B v2 breakthrough:</strong> Lifted Holdout-40 mean from <code>13.75%</code> to <code>18.75%</code> with <code>0/80</code> timeouts and held <code>0.06 -&gt; 0.06</code> Public/Private LB.</li>
+                  <li><strong>Rejected trap (E4B v3):</strong> Telling Stage 2 to run <code>git checkout -- .</code> doubled empty diffs (<code>7.5% -&gt; 15.0%</code>) because old repo tests assert buggy specs in 34.3% of tasks.</li>
+                  <li><strong>31B v3 verification:</strong> Reached <code>51.25%</code> Holdout-40 (<code>82.1%</code> solve rate when Stage 2 ran).</li>
+                </ul>
+              </div>
+              <pre class="diff-box"><span class="diff-del">- ParallelAgent: concurrent writes race on shared /workspace</span>
+<span class="diff-del">- Stage 2 "git checkout -- ." wiped valid spec-change patches (2x empty)</span>
+<span class="diff-add">+ Stage 1 Solver -&gt; Stage 2 Verifier (include_contents: none, /tmp/cand_a.patch)</span>
+<span class="diff-add">+ Only final subagent holds submit_patch (INV-2 verified)</span></pre>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-editparser" aria-labelledby="tab-editparser" hidden>
+            <div class="panel-inner split-grid">
+              <div class="prose-block">
+                <span class="badge badge-warn">Negative Result Caught by Holdout-40</span>
+                <h3>Why Dormant Fallback Beat Over-Scripting E4B</h3>
+                <p>
+                  Under <code>vllm 0.19.1</code> (<code>M08</code>), Gemma 4 E4B suffered a <strong>51.97% <code>edit_file</code> failure rate</strong> when tool-call arguments closed awkwardly. Adding a Python heredoc fallback (<code>/tmp/apply_fix.py</code>) cut edit errors down to <strong>37.96%</strong>.
+                </p>
+                <ul class="fact-list">
+                  <li><strong>Over-scripting trap (E4B v4):</strong> Mandating repro + candidate patch + Python fallback together caused <strong>1,153 shell calls and 390 errors</strong> across 80 runs, dropping Holdout-40 from <code>18.75%</code> back to <code>13.75%</code>.</li>
+                  <li><strong>Lesson:</strong> Only keep fallback dormant ("switch after 1 edit_file error"); small models break when forced to manage multi-script shell state.</li>
+                </ul>
+              </div>
+              <pre class="diff-box"><span class="diff-add">+ Dormant fallback: use /tmp/apply_fix.py ONLY if edit_file fails once</span>
+<span class="diff-del">- E4B v4 multi-script shell workflow: 390 cmd errors -&gt; -2.0 tasks H40</span>
+<span class="diff-add">+ E4B v2 clean 2-stage retained -&gt; 0.06 Private LB (Slot 2 Final)</span></pre>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-thinking" aria-labelledby="tab-thinking" hidden>
+            <div class="panel-inner split-grid">
+              <div class="prose-block">
+                <span class="badge badge-31b">3/3 Sanity-3 -&gt; 0.15 Pub / 0.13 Priv</span>
+                <h3>Pinpointing 31B&rsquo;s Thinking Floor &amp; Output Starvation</h3>
+                <p>
+                  Lowering 31B&rsquo;s <code>thinking_budget</code> from <code>1024</code> to <code>768</code> (<code>31B v4</code>) caused <strong>0 gains and 6 losses</strong> vs <code>v3</code> (<code>51.25% -&gt; 42.5%</code>). Meanwhile, a tight 4.5-minute cap on <code>31B v3</code> starved unseen private repos (only <code>72.1 KB</code> LB output).
+                </p>
+                <ul class="fact-list">
+                  <li><strong>31B v5 fix:</strong> Lean 6-tool single agent (zero broken graph tools), <code>28</code> calls, <code>6.5m</code> cap, <code>thinking_budget: 2560</code>, <code>max_output_tokens: 8192</code> (<code>M01</code>-immune).</li>
+                  <li><strong>Measured lift:</strong> Swept 3 discriminating Intermediate tasks <code>3/3 (100%)</code>, expanded LB patch coverage <code>+45%</code> (<code>72 KB -&gt; 104.8 KB</code>), and hit <code>0.15</code> Public / <code>0.13</code> Private.</li>
+                </ul>
+              </div>
+              <pre class="diff-box"><span class="diff-del">- 31B v4 (think=768, 4.3m): 17.0/40 (0 gains / 6 losses vs v3)</span>
+<span class="diff-del">- 31B v3 LB output: 72,071 B (4.5m starved harder hidden repos)</span>
+<span class="diff-add">+ 31B v5 (think=2560, 6.5m, 28 calls): 104,762 B | 0.15 Pub -&gt; 0.13 Priv</span></pre>
+            </div>
+          </div>
+
+          <figure class="diagram-box">
+            <svg role="img" viewBox="0 0 960 175" aria-labelledby="arch-svg-title">
+              <title id="arch-svg-title">Sandhi pipeline from local 8 GB validator to Kaggle 4xL4 air-gapped grading</title>
+              <rect x="10" y="24" width="218" height="118" rx="6" fill="#ffffff" stroke="#c8c0b2" stroke-width="1.5"/>
+              <text x="24" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#b83b14" font-weight="700">1. LOCAL CONTROL (8GB)</text>
+              <text x="24" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#161615" font-weight="600">sandhi validate / pack</text>
+              <text x="24" y="96" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">!include, {hints?}, pure LF</text>
+              <text x="24" y="116" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">15/15 unit + spec_lint</text>
+
+              <line x1="230" y1="83" x2="256" y2="83" stroke="#b83b14" stroke-width="2"/>
+              <polygon points="256,78 266,83 256,88" fill="#b83b14"/>
+
+              <rect x="268" y="24" width="218" height="118" rx="6" fill="#ffffff" stroke="#c8c0b2" stroke-width="1.5"/>
+              <text x="282" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#0f5e9c" font-weight="700">2. REST HARNESS PUSH</text>
+              <text x="282" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#161615" font-weight="600">Holdout-40 (4x L4 GPUs)</text>
+              <text x="282" y="96" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">internet=False | 114 sound</text>
+              <text x="282" y="116" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">550 runs | 29.94h quota</text>
+
+              <line x1="488" y1="83" x2="514" y2="83" stroke="#0f5e9c" stroke-width="2"/>
+              <polygon points="514,78 524,83 514,88" fill="#0f5e9c"/>
+
+              <rect x="526" y="24" width="218" height="118" rx="6" fill="#ffffff" stroke="#c8c0b2" stroke-width="1.5"/>
+              <text x="540" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#161615" font-weight="700">3. CONTAINER A (OFFLINE)</text>
+              <text x="540" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#161615" font-weight="600">vLLM Gemma 4 + ADK</text>
+              <text x="540" y="96" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">6 tools | /tmp heredocs</text>
+              <text x="540" y="116" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57534e">max_out=8192 | Stage 2</text>
+
+              <line x1="746" y1="83" x2="772" y2="83" stroke="#15803d" stroke-width="2"/>
+              <polygon points="772,78 782,83 772,88" fill="#15803d"/>
+
+              <rect x="784" y="24" width="166" height="118" rx="6" fill="#ecfdf3" stroke="#15803d" stroke-width="1.5"/>
+              <text x="798" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#15803d" font-weight="700">4. CONTAINER B</text>
+              <text x="798" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="13" fill="#161615" font-weight="600">Hidden Test Gate</text>
+              <text x="798" y="96" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#43403c">Resets tests/*</text>
+              <text x="798" y="116" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#43403c">31B: 0.13 | E4B: 0.06</text>
+            </svg>
+            <figcaption class="diagram-caption">
+              End-to-end execution loop: strict offline YAML/LF validation runs in &lt;1s on an 8 GB laptop before any 4&times;L4 batch evaluation or 24-hour leaderboard slot is spent.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Experiment &amp; Leaderboard Matrix</h2>
+          <p>Filter all audited 31B and E4B profiles by model track or evaluation environment, including negative ablations and rejected candidates.</p>
+        </div>
+
+        <div class="controls-bar">
+          <div class="filter-group" role="group" aria-label="Filter experiments">
+            <button type="button" class="chip-btn" data-filter="ALL" aria-pressed="true">All Runs (9)</button>
+            <button type="button" class="chip-btn" data-filter="31B" aria-pressed="false">31B Flagship</button>
+            <button type="button" class="chip-btn" data-filter="E4B" aria-pressed="false">E4B Edge</button>
+            <button type="button" class="chip-btn" data-filter="LB" aria-pressed="false">Live Kaggle LB</button>
+          </div>
+          <label class="sort-control" for="exp-sort">
+            Sort by:
+            <select id="exp-sort">
+              <option value="private">Private LB Score (High to Low)</option>
+              <option value="offline">Holdout-40 Score (High to Low)</option>
+              <option value="runtime">Per-Task Runtime (Fast to Slow)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="table-live-status" class="visually-hidden" aria-live="polite"></div>
+
+        <div tabindex="0" role="region" aria-labelledby="benchmark-caption" class="table-wrapper">
+          <table>
+            <caption id="benchmark-caption">Audited Sandhi profiles across 2-draw Holdout-40 and live Kaggle Public/Private LB (58 tasks per split)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Profile &amp; Digest</th>
+                <th scope="col">Track</th>
+                <th scope="col">Architecture &amp; Budgets</th>
+                <th scope="col">Offline Eval</th>
+                <th scope="col">Public -&gt; Private</th>
+                <th scope="col">Errors &amp; Runtime</th>
+                <th scope="col">Outcome</th>
+              </tr>
+            </thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="selection-noise" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why Kaggle Auto-Select Disqualifies Dual-Track Teams (and How Noise Dominated)</h2>
+          <p>Toggle between Kaggle&rsquo;s default top-2 auto-selection and our manual dual-track lock, plus post-deadline variance measurements across 7,238 teams.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-panel">
+            <div class="scorecard-head">
+              <h3 style="margin:0;font-size:1.08rem;">2-Slot Final Selection Simulator</h3>
+              <div class="segmented" role="group" aria-label="Selection policy toggle">
+                <button type="button" id="sim-manual" aria-pressed="true">Manual Lock (Ours)</button>
+                <button type="button" id="sim-auto" aria-pressed="false">Kaggle Auto-Select</button>
+              </div>
+            </div>
+            <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">
+              Small Model Bonus rules require an E4B/E2B entry to be one of your two selected submissions. Since top-2 Public scores were both 31B, auto-select drops E4B.
+            </p>
+
+            <div id="sim-v5" class="sim-row is-selected">
+              <div>
+                <strong>31B v5 (ref 59144087)</strong><br>
+                <span class="num" style="font-size:0.78rem;color:var(--ink-muted)">Main Track | Public 0.15 -&gt; Private 0.13</span>
+              </div>
+              <span class="badge badge-ok" data-slot-badge>SELECTED</span>
+            </div>
+
+            <div id="sim-v3" class="sim-row is-dropped">
+              <div>
+                <strong>31B v3 (ref 59112123)</strong><br>
+                <span class="num" style="font-size:0.78rem;color:var(--ink-muted)">Main Track | Public 0.13 -&gt; Private 0.13</span>
+              </div>
+              <span class="badge badge-danger" data-slot-badge>DROPPED</span>
+            </div>
+
+            <div id="sim-e4b" class="sim-row is-selected">
+              <div>
+                <strong>E4B v2 (ref 59050127)</strong><br>
+                <span class="num" style="font-size:0.78rem;color:var(--ink-muted)">$10k Small Bonus | Public 0.06 -&gt; Private 0.06</span>
+              </div>
+              <span class="badge badge-ok" data-slot-badge>SELECTED</span>
+            </div>
+
+            <div id="sim-verdict" class="callout-strip is-safe" role="status"></div>
+          </div>
+
+          <div class="sim-panel">
+            <h3 style="margin:0 0 0.6rem;font-size:1.08rem;">58-Task Variance &amp; Competition Integrity Reality</h3>
+            <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">
+              Joining all 7,238 teams (<code>Topic 764404</code>) showed <strong>ranks 2 through 2,999 compressed inside 4 tasks (0.15–0.22)</strong>, with Public-to-Private Spearman <strong>r = 0.19</strong> above 0.15. Meanwhile, preliminary #1 (<code>0.34</code>) was formally challenged under Rules &sect;8d/&sect;16a for test-frame equality overrides rather than fixing code bugs.
+            </p>
+
+            <div class="bar-group" aria-label="Score stability across splits">
+              <div class="bar-item">
+                <div class="bar-top"><span>31B v5 (Our $0 Base Run)</span><span>0.15 Pub -&gt; 0.13 Priv (8/58)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 59%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-top"><span>Competitor EUR 4,500 / 26k-Trial LoRA (Topic 764415)</span><span>0.20 Pub -&gt; 0.13 Priv (8/58)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 59%; opacity: 0.72;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-top"><span>E4B v2 (Our 2-Stage Selected Slot 2)</span><span>0.06 Pub -&gt; 0.06 Priv (0.00 drift)</span></div>
+                <div class="bar-track"><div class="bar-fill is-e4b" style="width: 27%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-top"><span>Legitimate Non-Exploit Top Ceiling (#2-#4)</span><span>0.22 Priv (13/58)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 100%; background: var(--ink);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reproduce" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Reproduce Locally &amp; Honest Limitations</h2>
+          <p>Run Sandhi&rsquo;s offline validator, deterministic packager, and 15 eval-tagged invariant unit tests in under 5 seconds on any laptop.</p>
+        </div>
+
+        <div class="cli-box">
+          <div class="cli-box-bar">
+            <span>Local Verification CLI (&lt;5s, 8 GB RAM)</span>
+            <button type="button" class="btn" id="copy-cli-btn">Copy CLI</button>
+          </div>
+          <pre id="repro-cli-code">git clone https://github.com/Pushkar0997/sandhi.git &amp;&amp; cd sandhi
+pip install -e .
+python scripts/spec_lint.py --strict
+pytest tests/ -v
+python -m sandhi validate submissions/gemma4_31b_flagship_v5
+python -m sandhi pack submissions/gemma4_31b_flagship_v5 -o dist/sandhi_31b_v5.zip</pre>
+        </div>
+        <div id="copy-status" class="visually-hidden" aria-live="polite"></div>
+
+        <ul class="fact-list" style="margin-block-start:1.25rem;max-inline-size:68ch;">
+          <li><strong>Honest scope &amp; next milestone (M3):</strong> Base 4-bit competition scores stayed bounded by vLLM tool-parser bugs (<code>M08</code>) and server wheel shadowing (<code>M26</code>); <code>31B v5</code> and <code>E4B v6</code> skipped 2-draw Holdout-40 after hitting our 30h weekly GPU quota cap. Next: shipping <code>sandhi run</code> for arbitrary local Ollama/vLLM Python repos under Apache 2.0.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Built by <strong>Pushkar Kumar</strong> (Team Vimarsha) &middot; MIT ADT Pune &middot; Apache 2.0</span>
+      <div class="footer-links">
+        <a href="https://github.com/Pushkar0997/sandhi" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/Pushkar0997/sandhi/blob/main/docs/TECHNICAL_WRITEUP.md" target="_blank" rel="noopener noreferrer">Technical Writeup</a>
+        <a href="https://github.com/Pushkar0997/sandhi/blob/main/ACKNOWLEDGEMENTS.md" target="_blank" rel="noopener noreferrer">Acknowledgements</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
